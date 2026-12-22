@@ -1,0 +1,10 @@
+{
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "functions": {
+    "api/[...path].js": {
+      "memory": 128,
+      "maxDuration": 30
+    }
+  }
+}

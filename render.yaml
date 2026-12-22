@@ -1,0 +1,16 @@
+# Full Digi Store — Render Blueprint
+# New > Blueprint > connect this repo → Render auto-creates the web service.
+services:
+  - type: web
+    name: full-digi-store
+    runtime: python
+    plan: free
+    startCommand: python3 server.py
+    envVars:
+      - key: SUPABASE_URL
+        value: https://nkqrivuvxkorprnnzrhe.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_TKzGT1LOXdE-CfcqZ1CXAg_JwUYwxsk
+      - key: PYTHON_VERSION
+        value: 3.11.9
+    healthCheckPath: /

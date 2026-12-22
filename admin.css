@@ -1,0 +1,176 @@
+/* ============ Full Digi Store — console admin ============ */
+.admin-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 480px at 92% -5%, rgba(20, 102, 240, .26), transparent 60%),
+    radial-gradient(700px 400px at 0% 100%, rgba(11, 79, 214, .18), transparent 65%),
+    var(--navy-950);
+}
+.admin-main { padding: 38px 0 80px; }
+
+.admin-badge {
+  background: var(--red-500); color: #fff;
+  font-size: .72rem; font-weight: 800; letter-spacing: 2px;
+  padding: 6px 14px; border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(229, 29, 42, .4);
+}
+
+.admin-head { margin-bottom: 28px; }
+.admin-head h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.5px; }
+.admin-head p { color: var(--ink-300); margin-top: 6px; max-width: 720px; }
+
+/* KPIs */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
+  margin-bottom: 28px;
+}
+.kpi {
+  background: var(--card-bg); border: 1px solid var(--line);
+  border-radius: 16px; padding: 18px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.kpi-label {
+  font-size: .68rem; font-weight: 800; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--ink-400);
+}
+.kpi-value { font-size: 1.55rem; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; }
+.kpi-warn { color: var(--gold-400); }
+
+/* Tabs */
+.admin-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.admin-tab {
+  background: rgba(255, 255, 255, .06); color: var(--ink-300);
+  border: 1.5px solid var(--line); border-radius: 999px;
+  font-weight: 700; font-size: .9rem; padding: 10px 20px;
+  transition: all .15s;
+}
+.admin-tab:hover { border-color: rgba(140, 175, 255, .5); color: var(--white); }
+.admin-tab.active {
+  background: var(--gold-400); border-color: var(--gold-400);
+  color: #1a1400;
+}
+
+.admin-panel {
+  background: var(--card-bg); border: 1px solid var(--line);
+  border-radius: 22px; padding: 26px;
+}
+.admin-table { font-size: .88rem; }
+.admin-table td { vertical-align: middle; }
+.table-scroll { overflow-x: auto; }
+
+/* Role pills */
+.role-pill {
+  font-size: .68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .08); color: var(--ink-300);
+  border: 1px solid var(--line);
+}
+.role-admin { background: rgba(229, 29, 42, .18); color: #ff9ba3; border-color: rgba(229, 29, 42, .5); }
+
+.cell-sub { display: block; font-size: .74rem; color: var(--ink-400); }
+
+/* KYC cards */
+.kyc-list { display: flex; flex-direction: column; gap: 14px; }
+.kyc-item {
+  background: rgba(3, 13, 35, .5); border: 1px solid var(--line);
+  border-radius: 16px; padding: 18px 20px;
+  display: flex; justify-content: space-between; align-items: center; gap: 18px;
+  flex-wrap: wrap;
+}
+.kyc-item.is-approved { border-color: rgba(22, 179, 100, .45); }
+.kyc-item.is-rejected { border-color: rgba(229, 29, 42, .45); opacity: .8; }
+.kyc-info { display: flex; flex-direction: column; gap: 4px; }
+.kyc-info strong { font-size: 1rem; }
+.kyc-info small { color: var(--ink-400); font-size: .82rem; }
+.kyc-actions { display: flex; gap: 10px; align-items: center; }
+.btn-approve {
+  background: rgba(22, 179, 100, .16); color: #4ade9e;
+  border: 1.5px solid rgba(22, 179, 100, .55); border-radius: 999px;
+  font-weight: 700; font-size: .88rem; padding: 9px 20px;
+}
+.btn-approve:hover { background: rgba(22, 179, 100, .28); }
+.btn-reject {
+  background: rgba(229, 29, 42, .14); color: #ff9ba3;
+  border: 1.5px solid rgba(229, 29, 42, .55); border-radius: 999px;
+  font-weight: 700; font-size: .88rem; padding: 9px 20px;
+}
+.btn-reject:hover { background: rgba(229, 29, 42, .26); }
+
+/* Settings */
+.settings-intro { color: var(--ink-300); font-size: .92rem; margin-bottom: 22px; max-width: 760px; }
+.settings-sub {
+  font-size: .8rem; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--gold-400); margin: 22px 0 14px;
+}
+.settings-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px;
+}
+.setting-field { display: flex; flex-direction: column; gap: 7px; }
+.setting-field label { font-size: .8rem; font-weight: 700; color: var(--ink-300); }
+.setting-field input {
+  background: rgba(3, 13, 35, .7); color: var(--white);
+  border: 1.5px solid rgba(140, 175, 255, .3); border-radius: 12px;
+  padding: 12px 14px; font-size: 1rem; font-family: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+.setting-field input:focus {
+  outline: none; border-color: var(--gold-400);
+  box-shadow: 0 0 0 4px rgba(255, 210, 30, .16);
+}
+.settings-actions { margin-top: 26px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+/* super admin badge */
+.admin-badge.badge-super {
+  background: linear-gradient(135deg, var(--gold-400), #ff9d00);
+  color: #1a1400;
+  box-shadow: 0 6px 18px rgba(245, 196, 0, .45);
+}
+
+/* role select (users tab) */
+.role-select {
+  background: rgba(3, 13, 35, .8); color: var(--white);
+  border: 1.5px solid rgba(140, 175, 255, .35); border-radius: 9px;
+  padding: 7px 9px; font-size: .82rem; font-family: inherit; font-weight: 600;
+}
+.role-select:focus { outline: none; border-color: var(--gold-400); }
+.btn-adjust { padding: 6px 14px !important; font-size: .8rem !important; }
+
+/* adjustment tab */
+.adjust-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px; margin-bottom: 8px;
+}
+
+/* fx fields with remove button */
+.fx-input-row { display: flex; gap: 8px; align-items: stretch; }
+.fx-input-row input { flex: 1; min-width: 0; }
+.fx-remove {
+  width: 42px; border-radius: 12px; flex: none;
+  background: rgba(229, 29, 42, .14); color: #ff9ba3;
+  border: 1.5px solid rgba(229, 29, 42, .5);
+  font-size: 1.2rem; font-weight: 700; line-height: 1;
+}
+.fx-remove:hover { background: rgba(229, 29, 42, .3); }
+
+/* checkbox setting */
+.check-field { grid-column: 1 / -1; }
+.check-row {
+  display: flex; align-items: center; gap: 12px;
+  font-size: .95rem; font-weight: 700; color: var(--ink-100);
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 22px; height: 22px; accent-color: var(--gold-400); cursor: pointer;
+}
+.check-field small { color: var(--ink-400); font-size: .8rem; }
+
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 640px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .admin-panel { padding: 20px 16px; }
+  .kyc-item { flex-direction: column; align-items: flex-start; }
+}

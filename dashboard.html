@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Espace client Full Digi Store — votre carte, votre solde, vos transactions." data-fr="Espace client Full Digi Store — votre carte, votre solde, vos transactions." data-en="Full Digi Store dashboard — your card, your balance, your transactions.">
+  <title>Full Digi Store — Espace client</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="dash-body">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/><path d="M2.5 3h2.2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.3L21 7H6"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>Full Digi Store</strong>
+          <small data-fr="Espace client" data-en="Customer area">Espace client</small>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <div class="dash-user">
+          <span class="dash-avatar" id="user-avatar">?</span>
+          <span class="dash-user-meta">
+            <strong id="user-name">…</strong>
+            <small id="user-email"></small>
+          </span>
+        </div>
+        <a class="nav-login" id="admin-link" href="admin.html" hidden data-fr="Console admin" data-en="Admin console">Console admin</a>
+        <button class="btn btn-ghost btn-sm" id="logout-btn" data-fr="Déconnexion" data-en="Sign out">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-main">
+    <div class="container">
+
+      <div class="dash-welcome">
+        <h1><span data-fr="Bienvenue" data-en="Welcome">Bienvenue</span> <span id="welcome-name">!</span></h1>
+        <p data-fr="Votre espace complet : carte, solde, approvisionnement et vérification d'identité."
+           data-en="Your complete dashboard: card, balance, top-ups and identity verification.">
+          Votre espace complet : carte, solde, approvisionnement et vérification d'identité.
+        </p>
+      </div>
+
+      <div class="dash-grid">
+
+        <!-- LEFT -->
+        <div class="dash-col">
+
+          <!-- CARD -->
+          <section class="panel" id="card-panel">
+            <div class="panel-head">
+              <h2 data-fr="Ma carte Visa virtuelle" data-en="My virtual Visa card">Ma carte Visa virtuelle</h2>
+              <span class="status status-pending" id="card-status" hidden>…</span>
+            </div>
+
+            <!-- no card -->
+            <div class="no-card" id="no-card" hidden>
+              <span class="nc-ic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><line x1="2.5" y1="10" x2="21.5" y2="10"/><line x1="6" y1="14.5" x2="10" y2="14.5"/><line x1="18" y1="2.5" x2="18" y2="8"/><line x1="15.25" y1="5.25" x2="20.75" y2="5.25"/></svg>
+              </span>
+              <h3 data-fr="Vous n'avez pas encore de carte" data-en="You don't have a card yet">Vous n'avez pas encore de carte</h3>
+              <p data-fr="Créez votre carte Visa virtuelle en un clic — ses détails apparaîtront ici. (Démo : carte factice générée automatiquement.)"
+                 data-en="Create your virtual Visa card in one click — its details will appear here. (Demo: fake card generated automatically.)">
+                Créez votre carte Visa virtuelle en un clic — ses détails apparaîtront ici. (Démo : carte factice générée automatiquement.)
+              </p>
+              <button class="btn btn-gold" id="create-card-btn">
+                <span data-fr="Créer ma carte" data-en="Create my card">Créer ma carte</span>
+                <svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+              </button>
+              <div class="form-msg err" id="create-card-msg" hidden></div>
+            </div>
+
+            <!-- has card -->
+            <div id="has-card" hidden>
+              <div class="dash-card-wrap">
+                <div class="visa-card">
+                  <div class="vc-header">
+                    <span class="vc-brand">VISA <small>Virtuelle</small></span>
+                    <svg class="vc-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9a8.5 8.5 0 0 1 12 0"/><path d="M8.5 12a5 5 0 0 1 7 0"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg>
+                  </div>
+                  <div class="vc-chip"></div>
+                  <div class="vc-number" id="card-pan">•••• •••• •••• ••••</div>
+                  <div class="vc-footer">
+                    <span class="vc-valid"><small>VALID</small><small>THRU</small> <span id="card-exp">--/--</span></span>
+                    <span class="vc-visa">VISA</span>
+                  </div>
+                </div>
+                <div class="card-reveal">
+                  <button id="reveal-btn" data-fr="Afficher les détails" data-en="Show details">Afficher les détails</button>
+                  <span id="card-cvv" hidden>CVV: <strong>•••</strong></span>
+                  <button id="freeze-btn" data-fr="Geler" data-en="Freeze">Geler</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TRANSACTIONS -->
+          <section class="panel" id="tx-panel">
+            <div class="panel-head">
+              <h2 data-fr="Historique des transactions" data-en="Transaction history">Historique des transactions</h2>
+            </div>
+            <table class="tx-table" id="tx-table" hidden>
+              <thead>
+                <tr>
+                  <th data-fr="Type" data-en="Type">Type</th>
+                  <th data-fr="Détail" data-en="Detail">Détail</th>
+                  <th data-fr="Date" data-en="Date">Date</th>
+                  <th data-fr="Montant" data-en="Amount">Montant</th>
+                </tr>
+              </thead>
+              <tbody id="tx-body"></tbody>
+            </table>
+            <div class="empty-state" id="tx-empty" data-fr="Aucune transaction pour le moment. Approvisionnez votre carte pour commencer."
+               data-en="No transactions yet. Top up your card to get started.">
+              Aucune transaction pour le moment. Approvisionnez votre carte pour commencer.
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="dash-col">
+
+          <!-- BALANCE + TOPUP -->
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-fr="Solde & approvisionnement" data-en="Balance & top-up">Solde &amp; approvisionnement</h2>
+            </div>
+            <div class="balance-box">
+              <span class="amount" id="balance-amount">0.00</span>
+              <span class="cur">USD</span>
+            </div>
+            <div class="balance-sub" id="balance-sub" data-fr="Solde du compte — toujours affiché en dollars US"
+               data-en="Account balance — always shown in US dollars">Solde du compte — toujours affiché en dollars US</div>
+            <div class="balance-approx" id="balance-approx">≈ — FCFA</div>
+
+            <form class="topup-form" id="topup-form">
+              <div class="field">
+                <label for="topup-currency" data-fr="Devise du dépôt" data-en="Deposit currency">Devise du dépôt</label>
+                <select id="topup-currency">
+                  <option value="XAF">FCFA (XAF)</option>
+                </select>
+              </div>
+              <div class="topup-amounts" role="group" aria-label="Montant">
+                <button type="button" class="amt-chip active" data-amount="5000">5 000 FCFA</button>
+                <button type="button" class="amt-chip" data-amount="10000">10 000 FCFA</button>
+                <button type="button" class="amt-chip" data-amount="25000">25 000 FCFA</button>
+                <button type="button" class="amt-chip" data-amount="50000">50 000 FCFA</button>
+              </div>
+              <div class="balance-sub" id="convert-line" style="margin:0">—</div>
+              <select id="topup-method">
+                <option value="mobile_money" data-fr="Mobile money (MTN, M-pesa, Airtel…)" data-en="Mobile money (MTN, M-pesa, Airtel…)">Mobile money (MTN, M-pesa, Airtel…)</option>
+                <option value="bank_transfer" data-fr="Virement bancaire" data-en="Bank transfer">Virement bancaire</option>
+                <option value="card" data-fr="Carte bancaire locale" data-en="Local bank card">Carte bancaire locale</option>
+              </select>
+              <button type="submit" class="btn btn-gold btn-block" id="topup-btn" data-fr="Approvisionner ma carte" data-en="Top up my card">Approvisionner ma carte</button>
+              <div class="form-msg ok" id="topup-ok" hidden></div>
+              <div class="form-msg err" id="topup-err" hidden></div>
+            </form>
+          </section>
+
+          <!-- KYC -->
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-fr="Vérification d'identité (KYC)" data-en="Identity verification (KYC)">Vérification d'identité (KYC)</h2>
+              <span class="status status-pending" id="kyc-status" hidden>…</span>
+            </div>
+
+            <form class="kyc-form" id="kyc-form">
+              <div class="kyc-row">
+                <select id="kyc-doctype">
+                  <option value="national_id" data-fr="Carte d'identité" data-en="National ID">Carte d'identité</option>
+                  <option value="passport" data-fr="Passeport" data-en="Passport">Passeport</option>
+                  <option value="driver_license" data-fr="Permis de conduire" data-en="Driver's license">Permis de conduire</option>
+                </select>
+                <input type="text" id="kyc-name" required data-fr-ph="Nom complet (comme sur le doc)" data-en-ph="Full name (as on document)" placeholder="Nom complet (comme sur le doc)">
+              </div>
+              <input type="text" id="kyc-number" required data-fr-ph="Numéro du document" data-en-ph="Document number" placeholder="Numéro du document">
+              <button type="submit" class="btn btn-ghost btn-block" id="kyc-btn" data-fr="Envoyer mes documents" data-en="Submit my documents">Envoyer mes documents</button>
+              <div class="form-msg err" id="kyc-err" hidden></div>
+              <p class="auth-note" data-fr="Démo : vos documents sont enregistrés, la revue manuelle sera branchée à l'étape suivante."
+                 data-en="Demo: your documents are saved; manual review will be wired in the next step.">
+                Démo : vos documents sont enregistrés, la revue manuelle sera branchée à l'étape suivante.
+              </p>
+            </form>
+
+            <div class="kyc-done" id="kyc-done" hidden>
+              <span class="kyc-ic">✓</span>
+              <div>
+                <strong data-fr="Documents envoyés" data-en="Documents submitted">Documents envoyés</strong>
+                <small id="kyc-done-sub" data-fr="Statut : en attente de vérification" data-en="Status: pending review">Statut : en attente de vérification</small>
+              </div>
+            </div>
+          </section>
+
+          <!-- MON COMPTE -->
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-fr="Mon compte" data-en="My account">Mon compte</h2>
+            </div>
+            <form class="kyc-form" id="profile-form">
+              <div class="kyc-row">
+                <input type="text" id="pf-name" data-fr-ph="Nom complet" data-en-ph="Full name" placeholder="Nom complet">
+                <input type="text" id="pf-country" data-fr-ph="Pays" data-en-ph="Country" placeholder="Pays">
+              </div>
+              <input type="text" id="pf-phone" data-fr-ph="Téléphone" data-en-ph="Phone" placeholder="Téléphone">
+              <button type="submit" class="btn btn-ghost btn-block" id="pf-btn" data-fr="Enregistrer mon profil" data-en="Save my profile">Enregistrer mon profil</button>
+              <div class="form-msg ok" id="pf-ok" hidden></div>
+              <div class="form-msg err" id="pf-err" hidden></div>
+            </form>
+            <form class="kyc-form" id="password-form" style="margin-top:18px">
+              <div class="kyc-row">
+                <input type="password" id="pw-new" minlength="6" data-fr-ph="Nouveau mot de passe" data-en-ph="New password" placeholder="Nouveau mot de passe">
+                <input type="password" id="pw-confirm" minlength="6" data-fr-ph="Confirmer" data-en-ph="Confirm" placeholder="Confirmer">
+              </div>
+              <button type="submit" class="btn btn-ghost btn-block" id="pw-btn" data-fr="Changer mon mot de passe" data-en="Change my password">Changer mon mot de passe</button>
+              <div class="form-msg ok" id="pw-ok" hidden></div>
+              <div class="form-msg err" id="pw-err" hidden></div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="fds-common.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

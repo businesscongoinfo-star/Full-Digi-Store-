@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Console d'administration Full Digi Store." data-fr="Console d'administration Full Digi Store." data-en="Full Digi Store administration console.">
+  <title>Full Digi Store — Console admin</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/><path d="M2.5 3h2.2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.3L21 7H6"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>Full Digi Store</strong>
+          <small data-fr="Console d'administration" data-en="Administration console">Console d'administration</small>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <span class="admin-badge" id="role-badge">ADMIN</span>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a class="nav-login" href="dashboard.html" data-fr="Mon espace" data-en="My area">Mon espace</a>
+        <button class="btn btn-ghost btn-sm" id="logout-btn" data-fr="Déconnexion" data-en="Sign out">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="container">
+
+      <div class="admin-head">
+        <h1 data-fr="Pilotage de la plateforme" data-en="Platform control center">Pilotage de la plateforme</h1>
+        <p data-fr="Utilisateurs, rôles, soldes, vérifications, transactions, taux et commissions — tout se règle manuellement ici, en direct."
+           data-en="Users, roles, balances, verifications, transactions, rates and commissions — everything is configured manually here, live.">
+          Utilisateurs, rôles, soldes, vérifications, transactions, taux et commissions — tout se règle manuellement ici, en direct.
+        </p>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid" id="kpis">
+        <div class="kpi"><span class="kpi-label" data-fr="Utilisateurs" data-en="Users">Utilisateurs</span><strong class="kpi-value" id="kpi-users">—</strong></div>
+        <div class="kpi"><span class="kpi-label" data-fr="Cartes émises" data-en="Cards issued">Cartes émises</span><strong class="kpi-value" id="kpi-cards">—</strong></div>
+        <div class="kpi"><span class="kpi-label" data-fr="Solde total (USD)" data-en="Total balance (USD)">Solde total (USD)</span><strong class="kpi-value" id="kpi-balance">—</strong></div>
+        <div class="kpi"><span class="kpi-label" data-fr="Dépôts cumulés" data-en="Total deposits">Dépôts cumulés</span><strong class="kpi-value" id="kpi-deposits">—</strong></div>
+        <div class="kpi"><span class="kpi-label" data-fr="KYC en attente" data-en="Pending KYC">KYC en attente</span><strong class="kpi-value kpi-warn" id="kpi-kyc">—</strong></div>
+        <div class="kpi"><span class="kpi-label" data-fr="Liste d'attente" data-en="Waitlist">Liste d'attente</span><strong class="kpi-value" id="kpi-waitlist">—</strong></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs" role="tablist">
+        <button class="admin-tab active" data-tab="kyc" data-fr="Vérifications KYC" data-en="KYC verifications">Vérifications KYC</button>
+        <button class="admin-tab" data-tab="users" data-fr="Utilisateurs" data-en="Users">Utilisateurs</button>
+        <button class="admin-tab" data-tab="adjust" data-fr="Ajustements" data-en="Adjustments">Ajustements</button>
+        <button class="admin-tab" data-tab="tx" data-fr="Transactions" data-en="Transactions">Transactions</button>
+        <button class="admin-tab" data-tab="settings" data-fr="Taux & commissions" data-en="Rates & commissions">Taux &amp; commissions</button>
+        <button class="admin-tab" data-tab="waitlist" data-fr="Liste d'attente" data-en="Waitlist">Liste d'attente</button>
+      </div>
+
+      <!-- KYC -->
+      <section class="admin-panel" id="tab-kyc">
+        <div class="panel-head">
+          <h2 data-fr="Dossiers d'identité" data-en="Identity files">Dossiers d'identité</h2>
+        </div>
+        <div id="kyc-list" class="kyc-list">
+          <div class="empty-state" data-fr="Chargement…" data-en="Loading…">Chargement…</div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section class="admin-panel" id="tab-users" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Clients de la plateforme" data-en="Platform customers">Clients de la plateforme</h2>
+          <button class="btn btn-ghost btn-sm" id="export-users" data-fr="⬇ Export CSV" data-en="⬇ Export CSV">⬇ Export CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table class="tx-table admin-table">
+            <thead>
+              <tr>
+                <th data-fr="Client" data-en="Customer">Client</th>
+                <th data-fr="Pays" data-en="Country">Pays</th>
+                <th data-fr="Rôle (modifiable)" data-en="Role (editable)">Rôle (modifiable)</th>
+                <th data-fr="Carte" data-en="Card">Carte</th>
+                <th data-fr="Solde" data-en="Balance">Solde</th>
+                <th>KYC</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="users-empty" hidden data-fr="Aucun utilisateur." data-en="No users.">Aucun utilisateur.</div>
+      </section>
+
+      <!-- ADJUSTMENTS -->
+      <section class="admin-panel" id="tab-adjust" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Ajustement manuel de solde" data-en="Manual balance adjustment">Ajustement manuel de solde</h2>
+          <span class="status status-active" data-fr="Opération bancaire" data-en="Banking operation">Opération bancaire</span>
+        </div>
+        <p class="settings-intro" data-fr="Créditez (+) ou débitez (−) le solde USD d'un client. Chaque opération est enregistrée dans son historique comme un « Ajustement », avec votre note. Solde ne peut pas passer sous zéro."
+           data-en="Credit (+) or debit (−) a customer's USD balance. Every operation is recorded in their history as an “Adjustment”, with your note. Balance cannot go below zero.">
+          Créditez (+) ou débitez (−) le solde USD d'un client. Chaque opération est enregistrée dans son historique comme un « Ajustement », avec votre note. Solde ne peut pas passer sous zéro.
+        </p>
+        <div class="adjust-grid">
+          <div class="setting-field">
+            <label for="adj-user" data-fr="Client" data-en="Customer">Client</label>
+            <select id="adj-user"></select>
+          </div>
+          <div class="setting-field">
+            <label for="adj-amount" data-fr="Montant USD (ex. 25 = crédit, -10 = débit)" data-en="USD amount (e.g. 25 = credit, -10 = debit)">Montant USD (ex. 25 = crédit, −10 = débit)</label>
+            <input type="number" id="adj-amount" step="0.01" placeholder="25.00">
+          </div>
+          <div class="setting-field">
+            <label for="adj-note" data-fr="Note / motif" data-en="Note / reason">Note / motif</label>
+            <input type="text" id="adj-note" data-fr-ph="Ex. remboursement, correction…" data-en-ph="e.g. refund, correction…" placeholder="Ex. remboursement, correction…">
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-gold" id="adj-submit" data-fr="Appliquer l'ajustement" data-en="Apply adjustment">Appliquer l'ajustement</button>
+          <div class="form-msg ok" id="adj-ok" hidden></div>
+          <div class="form-msg err" id="adj-err" hidden></div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section class="admin-panel" id="tab-tx" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Toutes les transactions" data-en="All transactions">Toutes les transactions</h2>
+          <button class="btn btn-ghost btn-sm" id="export-tx" data-fr="⬇ Export CSV" data-en="⬇ Export CSV">⬇ Export CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table class="tx-table admin-table">
+            <thead>
+              <tr>
+                <th data-fr="Client" data-en="Customer">Client</th>
+                <th data-fr="Type" data-en="Type">Type</th>
+                <th data-fr="Détail" data-en="Detail">Détail</th>
+                <th data-fr="Crédit USD" data-en="USD credit">Crédit USD</th>
+                <th data-fr="Date" data-en="Date">Date</th>
+              </tr>
+            </thead>
+            <tbody id="tx-admin-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="tx-admin-empty" hidden data-fr="Aucune transaction." data-en="No transactions.">Aucune transaction.</div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="admin-panel" id="tab-settings" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Taux de conversion & commissions" data-en="Exchange rates & commissions">Taux de conversion &amp; commissions</h2>
+          <span class="status status-active" data-fr="S'applique immédiatement" data-en="Applies immediately">S'applique immédiatement</span>
+        </div>
+        <p class="settings-intro" data-fr="Taux = unités de devise locale pour 1 USD. La marge de conversion est prélevée sur chaque dépôt ; la commission dépôt s'y ajoute ; les frais d'émission sont déduits à la première recharge (si activés)."
+           data-en="Rate = local currency units per 1 USD. The conversion margin is taken on every deposit; the deposit commission applies on top; issuance fees are deducted on the first top-up (if enabled).">
+          Taux = unités de devise locale pour 1 USD. La marge de conversion est prélevée sur chaque dépôt ; la commission dépôt s'y ajoute ; les frais d'émission sont déduits à la première recharge (si activés).
+        </p>
+
+        <h3 class="settings-sub" data-fr="Taux de change (ajout / suppression libre)" data-en="Exchange rates (add / remove freely)">Taux de change (ajout / suppression libre)</h3>
+        <div class="settings-grid" id="fx-grid"></div>
+        <div class="settings-actions" style="margin-top:12px">
+          <button class="btn btn-ghost btn-sm" id="fx-add" data-fr="+ Ajouter une devise" data-en="+ Add a currency">+ Ajouter une devise</button>
+        </div>
+
+        <h3 class="settings-sub" data-fr="Frais & commissions" data-en="Fees & commissions">Frais &amp; commissions</h3>
+        <div class="settings-grid">
+          <div class="setting-field">
+            <label for="fee-markup" data-fr="Marge de conversion (%)" data-en="Conversion margin (%)">Marge de conversion (%)</label>
+            <input type="number" id="fee-markup" min="0" max="100" step="0.1">
+          </div>
+          <div class="setting-field">
+            <label for="fee-topup" data-fr="Commission dépôt (%)" data-en="Deposit commission (%)">Commission dépôt (%)</label>
+            <input type="number" id="fee-topup" min="0" max="100" step="0.1">
+          </div>
+          <div class="setting-field">
+            <label for="fee-card" data-fr="Frais d'émission (FCFA)" data-en="Issuance fee (FCFA)">Frais d'émission (FCFA)</label>
+            <input type="number" id="fee-card" min="0" step="50">
+          </div>
+          <div class="setting-field check-field">
+            <label class="check-row" for="fee-card-enabled">
+              <input type="checkbox" id="fee-card-enabled">
+              <span data-fr="Activer les frais d'émission (1re recharge)" data-en="Enable issuance fees (first top-up)">Activer les frais d'émission (1re recharge)</span>
+            </label>
+            <small data-fr="Déduits automatiquement lors de la toute première recharge de la carte."
+                   data-en="Automatically deducted on the card's very first top-up.">Déduits automatiquement lors de la toute première recharge de la carte.</small>
+          </div>
+        </div>
+
+        <div class="settings-actions">
+          <button class="btn btn-gold" id="save-settings" data-fr="Enregistrer les paramètres" data-en="Save settings">Enregistrer les paramètres</button>
+          <div class="form-msg ok" id="settings-ok" hidden></div>
+          <div class="form-msg err" id="settings-err" hidden></div>
+        </div>
+
+        <h3 class="settings-sub" data-fr="Sécurité de mon compte" data-en="My account security">Sécurité de mon compte</h3>
+        <div class="adjust-grid">
+          <div class="setting-field">
+            <label for="acc-pass" data-fr="Nouveau mot de passe" data-en="New password">Nouveau mot de passe</label>
+            <input type="password" id="acc-pass" minlength="6" data-fr-ph="6 caractères minimum" data-en-ph="At least 6 characters" placeholder="6 caractères minimum">
+          </div>
+          <div class="setting-field">
+            <label for="acc-pass2" data-fr="Confirmer le mot de passe" data-en="Confirm password">Confirmer le mot de passe</label>
+            <input type="password" id="acc-pass2" minlength="6" placeholder="••••••••">
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-ghost" id="acc-pass-btn" data-fr="Changer mon mot de passe" data-en="Change my password">Changer mon mot de passe</button>
+          <div class="form-msg ok" id="acc-ok" hidden></div>
+          <div class="form-msg err" id="acc-err" hidden></div>
+        </div>
+      </section>
+
+      <!-- WAITLIST -->
+      <section class="admin-panel" id="tab-waitlist" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Inscrits sur la liste d'attente" data-en="Waitlist sign-ups">Inscrits sur la liste d'attente</h2>
+          <button class="btn btn-ghost btn-sm" id="export-waitlist" data-fr="⬇ Export CSV" data-en="⬇ Export CSV">⬇ Export CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table class="tx-table admin-table">
+            <thead>
+              <tr>
+                <th data-fr="Nom" data-en="Name">Nom</th>
+                <th>E-mail</th>
+                <th data-fr="Pays" data-en="Country">Pays</th>
+                <th data-fr="Intérêt" data-en="Interest">Intérêt</th>
+                <th data-fr="Date" data-en="Date">Date</th>
+              </tr>
+            </thead>
+            <tbody id="waitlist-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="waitlist-empty" hidden data-fr="Aucune inscription." data-en="No sign-ups.">Aucune inscription.</div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="fds-common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Créez votre compte Full Digi Store ou connectez-vous." data-fr="Créez votre compte Full Digi Store ou connectez-vous." data-en="Create your Full Digi Store account or sign in.">
+  <title>Full Digi Store — Compte</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="auth-body">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/><path d="M2.5 3h2.2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.3L21 7H6"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>Full Digi Store</strong>
+          <small data-fr="Apprendre · Entreprendre · Réussir" data-en="Learn · Venture · Succeed">Apprendre · Entreprendre · Réussir</small>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="index.html" data-fr="← Retour au site" data-en="← Back to site">← Retour au site</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-grid">
+
+      <aside class="auth-aside">
+        <span class="kicker" data-fr="Espace client" data-en="Customer area">Espace client</span>
+        <h1 data-fr="Votre porte d'entrée vers les paiements mondiaux" data-en="Your gateway to worldwide payments">Votre porte d'entrée vers les paiements mondiaux</h1>
+        <ul class="auth-benefits">
+          <li>
+            <span class="ab-ic">⚡</span>
+            <div>
+              <strong data-fr="Carte en quelques minutes" data-en="Card in minutes">Carte en quelques minutes</strong>
+              <small data-fr="Inscription → identité → carte active." data-en="Sign up → identity → active card.">Inscription → identité → carte active.</small>
+            </div>
+          </li>
+          <li>
+            <span class="ab-ic">🌍</span>
+            <div>
+              <strong data-fr="Monnaie locale" data-en="Local currency">Monnaie locale</strong>
+              <small data-fr="Approvisionnez depuis votre pays." data-en="Top up from your country.">Approvisionnez depuis votre pays.</small>
+            </div>
+          </li>
+          <li>
+            <span class="ab-ic">🛡</span>
+            <div>
+              <strong data-fr="Données protégées" data-en="Protected data">Données protégées</strong>
+              <small data-fr="Vérification d'identité et RLS au niveau ligne." data-en="ID verification and row-level security.">Vérification d'identité et RLS au niveau ligne.</small>
+            </div>
+          </li>
+        </ul>
+        <div class="auth-aside-card" aria-hidden="true">
+          <div class="mini-card">
+            <span>VISA <small>Virtuelle</small></span>
+            <em>•••• 9010</em>
+          </div>
+        </div>
+      </aside>
+
+      <section class="auth-panel">
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" id="tab-signup" data-tab="signup" data-fr="Créer un compte" data-en="Create account">Créer un compte</button>
+          <button class="auth-tab" id="tab-login" data-tab="login" data-fr="Connexion" data-en="Sign in">Connexion</button>
+        </div>
+
+        <div class="auth-error" id="auth-error" hidden></div>
+
+        <!-- SIGNUP -->
+        <form class="auth-form" id="signup-form" novalidate>
+          <div class="field">
+            <label for="su-name" data-fr="Nom complet" data-en="Full name">Nom complet</label>
+            <input type="text" id="su-name" required autocomplete="name" data-fr-ph="Ex. Jean Kabamba" data-en-ph="e.g. John Kabamba" placeholder="Ex. Jean Kabamba">
+          </div>
+          <div class="field">
+            <label for="su-country" data-fr="Pays" data-en="Country">Pays</label>
+            <input type="text" id="su-country" required autocomplete="country-name" data-fr-ph="Ex. RDC, Congo, Côte d'Ivoire…" data-en-ph="e.g. DRC, Congo, Ivory Coast…" placeholder="Ex. RDC, Congo, Côte d'Ivoire…">
+          </div>
+          <div class="field">
+            <label for="su-email">E-mail</label>
+            <input type="email" id="su-email" required autocomplete="email" data-fr-ph="vous@exemple.com" data-en-ph="you@example.com" placeholder="vous@exemple.com">
+          </div>
+          <div class="field">
+            <label for="su-password" data-fr="Mot de passe" data-en="Password">Mot de passe</label>
+            <input type="password" id="su-password" required minlength="6" autocomplete="new-password" data-fr-ph="6 caractères minimum" data-en-ph="At least 6 characters" placeholder="6 caractères minimum">
+          </div>
+          <button type="submit" class="btn btn-gold btn-block" id="su-submit" data-fr="Créer mon compte" data-en="Create my account">Créer mon compte</button>
+          <p class="auth-note" data-fr="Votre compte est immédiatement actif (e-mail auto-confirmé en phase de test)."
+             data-en="Your account is active immediately (auto-confirmed email in test phase).">Votre compte est immédiatement actif (e-mail auto-confirmé en phase de test).</p>
+        </form>
+
+        <!-- LOGIN -->
+        <form class="auth-form" id="login-form" hidden novalidate>
+          <div class="field">
+            <label for="li-email">E-mail</label>
+            <input type="email" id="li-email" required autocomplete="email" data-fr-ph="vous@exemple.com" data-en-ph="you@example.com" placeholder="vous@exemple.com">
+          </div>
+          <div class="field">
+            <label for="li-password" data-fr="Mot de passe" data-en="Password">Mot de passe</label>
+            <input type="password" id="li-password" required autocomplete="current-password" data-fr-ph="Votre mot de passe" data-en-ph="Your password" placeholder="Votre mot de passe">
+          </div>
+          <button type="submit" class="btn btn-gold btn-block" id="li-submit" data-fr="Se connecter" data-en="Sign in">Se connecter</button>
+          <p class="auth-note" data-fr="Pas encore de compte ? Cliquez sur « Créer un compte »."
+             data-en="No account yet? Click on “Create account”.">Pas encore de compte ? Cliquez sur « Créer un compte ».</p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="fds-common.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
