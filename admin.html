@@ -59,9 +59,11 @@
       <div class="admin-tabs" role="tablist">
         <button class="admin-tab active" data-tab="kyc" data-fr="Vérifications KYC" data-en="KYC verifications">Vérifications KYC</button>
         <button class="admin-tab" data-tab="users" data-fr="Utilisateurs" data-en="Users">Utilisateurs</button>
+        <button class="admin-tab" data-tab="team" data-fr="Équipe & accès" data-en="Team & access">Équipe &amp; accès</button>
         <button class="admin-tab" data-tab="adjust" data-fr="Ajustements" data-en="Adjustments">Ajustements</button>
         <button class="admin-tab" data-tab="tx" data-fr="Transactions" data-en="Transactions">Transactions</button>
         <button class="admin-tab" data-tab="settings" data-fr="Taux & commissions" data-en="Rates & commissions">Taux &amp; commissions</button>
+        <button class="admin-tab" data-tab="payments" data-fr="Paiements" data-en="Payments">Paiements</button>
         <button class="admin-tab" data-tab="waitlist" data-fr="Liste d'attente" data-en="Waitlist">Liste d'attente</button>
       </div>
 
@@ -98,6 +100,22 @@
           </table>
         </div>
         <div class="empty-state" id="users-empty" hidden data-fr="Aucun utilisateur." data-en="No users.">Aucun utilisateur.</div>
+      </section>
+
+      <!-- TEAM & ACCESS -->
+      <section class="admin-panel" id="tab-team" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Équipe & accès" data-en="Team & access">Équipe &amp; accès</h2>
+          <span class="status status-active" data-fr="Géré par le super admin" data-en="Managed by super admin">Géré par le super admin</span>
+        </div>
+        <p class="settings-intro"
+           data-fr="Les membres de l'équipe (administrateurs) et les modules auxquels chacun a accès dans la console. Le super admin accorde ou retire n'importe quel accès en un clic — chaque admin ne voit que ses onglets."
+           data-en="Team members (administrators) and the modules each one can access in the console. The super admin grants or revokes any access in one click — each admin only sees their own tabs.">
+          Les membres de l'équipe (administrateurs) et les modules auxquels chacun a accès dans la console. Le super admin accorde ou retire n'importe quel accès en un clic — chaque admin ne voit que ses onglets.
+        </p>
+        <div class="team-list" id="team-list">
+          <div class="empty-state" data-fr="Chargement…" data-en="Loading…">Chargement…</div>
+        </div>
       </section>
 
       <!-- ADJUSTMENTS -->
@@ -217,6 +235,45 @@
           <div class="form-msg ok" id="acc-ok" hidden></div>
           <div class="form-msg err" id="acc-err" hidden></div>
         </div>
+      </section>
+
+      <!-- PAYMENTS (Monerails) -->
+      <section class="admin-panel" id="tab-payments" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Paiements réels (Monerails)" data-en="Real payments (Monerails)">Paiements réels (Monerails)</h2>
+          <span class="status status-pending" id="pay-status-pill">…</span>
+        </div>
+        <p class="settings-intro"
+           data-fr="Encaissements Mobile Money réels (MTN, Orange, Airtel, Wave…) et cartes Visa/Mastercard réelles, opérés par Monerails sur 22 marchés africains. Les clés vivent côté serveur (variables d'environnement Render) — jamais dans le navigateur."
+           data-en="Real mobile money collections (MTN, Orange, Airtel, Wave…) and real Visa/Mastercard cards, operated by Monerails across 22 African markets. Keys live server-side (Render environment variables) — never in the browser.">
+          Encaissements Mobile Money réels (MTN, Orange, Airtel, Wave…) et cartes Visa/Mastercard réelles, opérés par Monerails sur 22 marchés africains. Les clés vivent côté serveur (variables d'environnement Render) — jamais dans le navigateur.
+        </p>
+        <div class="pay-grid" id="pay-grid">
+          <div class="pay-card"><span class="pay-label" data-fr="Statut" data-en="Status">Statut</span><strong id="pay-state">…</strong></div>
+          <div class="pay-card"><span class="pay-label" data-fr="Mode" data-en="Mode">Mode</span><strong id="pay-mode">—</strong></div>
+          <div class="pay-card"><span class="pay-label" data-fr="Clé API" data-en="API key">Clé API</span><strong id="pay-key">—</strong></div>
+          <div class="pay-card"><span class="pay-label" data-fr="Secret webhook" data-en="Webhook secret">Secret webhook</span><strong id="pay-whsec">—</strong></div>
+          <div class="pay-card"><span class="pay-label" data-fr="Clé service Supabase" data-en="Supabase service key">Clé service Supabase</span><strong id="pay-svc">—</strong></div>
+          <div class="pay-card pay-card-wide"><span class="pay-label" data-fr="Solde Monerails" data-en="Monerails balance">Solde Monerails</span><pre class="pay-balance" id="pay-balance">—</pre></div>
+          <div class="pay-card pay-card-wide"><span class="pay-label" data-fr="URL webhook à déclarer" data-en="Webhook URL to declare">URL webhook à déclarer</span><code class="pay-url" id="pay-url">—</code></div>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-ghost" id="pay-test" data-fr="↻ Tester la connexion" data-en="↻ Test connection">↻ Tester la connexion</button>
+          <button class="btn btn-ghost" id="pay-copy-url" data-fr="🔗 Copier l'URL webhook" data-en="🔗 Copy webhook URL">🔗 Copier l'URL webhook</button>
+          <div class="form-msg ok" id="pay-ok" hidden></div>
+          <div class="form-msg err" id="pay-err" hidden></div>
+        </div>
+        <h3 class="settings-sub" data-fr="Mise en route en 4 étapes" data-en="Setup in 4 steps">Mise en route en 4 étapes</h3>
+        <ol class="pay-steps">
+          <li data-fr="Crée un compte gratuit sur monerails.com/signup (mode test = aucun argent réel) et copie ta clé mr_test_…"
+              data-en="Create a free account on monerails.com/signup (test mode = no real money) and copy your mr_test_… key">Crée un compte gratuit sur monerails.com/signup (mode test = aucun argent réel) et copie ta clé mr_test_…</li>
+          <li data-fr="Sur Render → Settings → Environment : ajoute MONERAIL_KEY, puis SUPABASE_SERVICE_KEY (clé service de Supabase → Settings → API) → Save + Redeploy"
+              data-en="On Render → Settings → Environment: add MONERAIL_KEY, then SUPABASE_SERVICE_KEY (service key from Supabase → Settings → API) → Save + Redeploy">Sur Render → Settings → Environment : ajoute MONERAIL_KEY, puis SUPABASE_SERVICE_KEY (clé service de Supabase → Settings → API) → Save + Redeploy</li>
+          <li data-fr="Dans Monerails → Developers → Webhooks : crée l'endpoint avec l'URL ci-dessus (événements collection.*) et mets le secret whsec_… dans MONERAIL_WEBHOOK_SECRET sur Render"
+              data-en="In Monerails → Developers → Webhooks: create the endpoint with the URL above (collection.* events) and put the whsec_… secret into MONERAIL_WEBHOOK_SECRET on Render">Dans Monerails → Developers → Webhooks : crée l'endpoint avec l'URL ci-dessus (événements collection.*) et mets le secret whsec_… dans MONERAIL_WEBHOOK_SECRET sur Render</li>
+          <li data-fr="Teste un dépôt réel depuis « Mon espace » — le solde se crédite automatiquement à la validation du client"
+              data-en="Test a real deposit from “My area” — the balance is credited automatically once the customer approves">Teste un dépôt réel depuis « Mon espace » — le solde se crédite automatiquement à la validation du client</li>
+        </ol>
       </section>
 
       <!-- WAITLIST -->

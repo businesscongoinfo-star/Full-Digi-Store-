@@ -167,7 +167,59 @@
             </form>
           </section>
 
-          <!-- KYC -->
+          <!-- DÉPÔT RÉEL (Monerails) -->
+        <section class="panel" id="real-deposit-panel">
+          <div class="panel-head">
+            <h2 data-fr="Dépôt réel Mobile Money" data-en="Real mobile money deposit">Dépôt réel Mobile Money</h2>
+            <span class="status status-pending" id="rd-status-pill">…</span>
+          </div>
+          <div id="rd-offline" class="kyc-done" hidden>
+            <span class="kyc-ic">⏳</span>
+            <div>
+              <strong data-fr="Bientôt disponible" data-en="Coming soon">Bientôt disponible</strong>
+              <small data-fr="L'encaissement réel (MTN, Orange, Airtel, Wave) sera activé par l'administrateur — le dépôt de démonstration reste disponible ci-dessus."
+                     data-en="Real collections (MTN, Orange, Airtel, Wave) will be enabled by the administrator — the demo deposit remains available above.">
+                L'encaissement réel (MTN, Orange, Airtel, Wave) sera activé par l'administrateur — le dépôt de démonstration reste disponible ci-dessus.
+              </small>
+            </div>
+          </div>
+          <form id="rd-form" hidden>
+            <div class="balance-sub" style="margin-bottom:12px"
+                 data-fr="Choisis le montant, ton opérateur et ton numéro : la demande arrive sur ton téléphone, tu valides avec ton PIN, et le solde USD se crédite automatiquement."
+                 data-en="Pick the amount, your operator and your number: the request reaches your phone, you approve with your PIN, and the USD balance is credited automatically.">
+              Choisis le montant, ton opérateur et ton numéro : la demande arrive sur ton téléphone, tu valides avec ton PIN, et le solde USD se crédite automatiquement.
+            </div>
+            <div class="amt-chips" id="rd-chips">
+              <button type="button" class="rd-chip" data-amount="1000">1 000 FCFA</button>
+              <button type="button" class="rd-chip active" data-amount="5000">5 000 FCFA</button>
+              <button type="button" class="rd-chip" data-amount="10000">10 000 FCFA</button>
+              <button type="button" class="rd-chip" data-amount="25000">25 000 FCFA</button>
+            </div>
+            <div class="kyc-row" style="margin-top:14px">
+              <select id="rd-operator" aria-label="Opérateur">
+                <option value="MTN">MTN MoMo</option>
+                <option value="ORANGE">Orange Money</option>
+                <option value="AIRTEL">Airtel Money</option>
+                <option value="WAVE">Wave</option>
+              </select>
+              <input type="tel" id="rd-phone" data-fr-ph="Numéro Mobile Money" data-en-ph="Mobile money number"
+                     placeholder="Numéro Mobile Money" autocomplete="tel">
+            </div>
+            <button type="submit" class="btn btn-gold btn-block" id="rd-btn" style="margin-top:14px"
+                    data-fr="Envoyer la demande de paiement" data-en="Send payment request">
+              Envoyer la demande de paiement
+            </button>
+            <div class="form-msg ok" id="rd-ok" hidden></div>
+            <div class="form-msg err" id="rd-err" hidden></div>
+            <div id="rd-wait" hidden style="margin-top:14px">
+              <div class="rd-pulse" data-fr="⏳ En attente de validation sur ton téléphone…"
+                   data-en="⏳ Waiting for approval on your phone…">⏳ En attente de validation sur ton téléphone…</div>
+              <small id="rd-next" class="cell-sub"></small>
+            </div>
+          </form>
+        </section>
+
+        <!-- KYC -->
           <section class="panel">
             <div class="panel-head">
               <h2 data-fr="Vérification d'identité (KYC)" data-en="Identity verification (KYC)">Vérification d'identité (KYC)</h2>

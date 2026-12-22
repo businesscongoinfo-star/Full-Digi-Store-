@@ -498,6 +498,132 @@
       });
   });
 
+  /* ---------- real deposit (Monerails) ---------- */
+  var ISO_MAP = {
+    "congo": "CG", "congo-brazzaville": "CG", "république du congo": "CG", "republique du congo": "CG",
+    "rdc": "CD", "rd congo": "CD", "congo-kinshasa": "CD", "rd congo": "CD",
+    "cameroun": "CM", "cameroon": "CM", "côte d'ivoire": "CI", "cote d'ivoire": "CI",
+    "sénégal": "SN", "senegal": "SN", "gabon": "GA", "mali": "ML",
+    "burkina faso": "BF", "bénin": "BJ", "benin": "BJ", "togo": "TG", "niger": "NE",
+    "guinée": "GN", "guinee": "GN", "kenya": "KE", "tanzanie": "TZ", "tanzania": "TZ",
+    "ouganda": "UG", "rwanda": "RW", "ghana": "GH", "nigeria": "NG", "nigéria": "NG",
+    "afrique du sud": "ZA", "south africa": "ZA", "zambie": "ZM", "zimbabwe": "ZW",
+    "mozambique": "MZ", "madagascar": "MG", "burundi": "BI", "malawi": "MW",
+    "namibie": "NA", "botswana": "BW", "maurice": "MU"
+  };
+  function isoFor(country) {
+    var c = String(country || "").trim().toLowerCase();
+    if (!c) return "";
+    if (/^[a-z]{2}$/.test(c)) return c.toUpperCase();
+    return ISO_MAP[c] || "";
+  }
+
+  var rd = { amount: 5000, pollTimer: null, collectionId: null, stopTimer: null };
+
+  function loadPayGate() {
+    return FDS.api("/api/pay/status").then(function (r) {
+      var s = (r.ok && r.body) || {};
+      var configured = !!s.configured;
+      var pill = $("rd-status-pill");
+      $("rd-offline").hidden = configured;
+      $("rd-form").hidden = !configured;
+      if (pill) {
+        pill.className = "status status-" + (configured ? "active" : "pending");
+        pill.textContent = configured ? L("Prêt", "Ready") : L("À activer", "To enable");
+      }
+    }).catch(function () {});
+  }
+
+  document.querySelectorAll(".rd-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      document.querySelectorAll(".rd-chip").forEach(function (c) { c.classList.remove("active"); });
+      chip.classList.add("active");
+      rd.amount = parseInt(chip.getAttribute("data-amount"), 10);
+    });
+  });
+
+  function rdStop(success) {
+    if (rd.pollTimer) { clearInterval(rd.pollTimer); rd.pollTimer = null; }
+    if (rd.stopTimer) { clearTimeout(rd.stopTimer); rd.stopTimer = null; }
+    if (success !== false) $("rd-btn").disabled = false;
+  }
+
+  function rdPoll() {
+    if (!rd.collectionId) return;
+    FDS.api("/api/pay/collection?id=" + encodeURIComponent(rd.collectionId)).then(function (r) {
+      if (!r.ok || !r.body) return;
+      var s = r.body;
+      if (s.status === "succeeded") {
+        rdStop();
+        $("rd-wait").hidden = true;
+        msg($("rd-ok"), s.credited
+          ? L("✅ Dépôt validé ! Solde crédité automatiquement.",
+              "✅ Deposit validated! Balance credited automatically.")
+          : L("✅ Paiement reçu — crédit en cours, recharge dans un instant.",
+              "✅ Payment received — credit in progress, refresh in a moment."), "ok");
+        loadCard(); loadTx();
+      } else if (s.status === "failed" || s.status === "expired") {
+        rdStop();
+        $("rd-wait").hidden = true;
+        msg($("rd-err"), L(
+          "Paiement " + (s.status === "failed" ? "échoué" : "expiré") +
+          (s.failure_message ? " — " + s.failure_message : "") + ".",
+          "Payment " + s.status + (s.failure_message ? " — " + s.failure_message : "") + "."), "err");
+      } else {
+        var na = s.next_action;
+        $("rd-next").textContent = na && (na.message || na.ussd_code)
+          ? (na.message || "") + (na.ussd_code ? " · " + na.ussd_code : "")
+          : "";
+      }
+    }).catch(function () {});
+  }
+
+  $("rd-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    msg($("rd-ok"), ""); msg($("rd-err"), "");
+    var phone = $("rd-phone").value.replace(/[^\d+]/g, "");
+    if (phone.replace(/\D/g, "").length < 6) {
+      return msg($("rd-err"),
+        L("Entre un numéro Mobile Money valide.", "Enter a valid mobile money number."), "err");
+    }
+    var btn = $("rd-btn");
+    btn.disabled = true;
+    FDS.api("/api/pay/collection", {
+      method: "POST",
+      body: JSON.stringify({
+        amount: rd.amount,
+        currency: "XAF",
+        phone: phone,
+        operator: $("rd-operator").value,
+        country_iso: isoFor(state.profile && state.profile.country)
+      })
+    }).then(function (r) {
+      if (r.ok && r.body && r.body.id) {
+        rd.collectionId = r.body.id;
+        $("rd-wait").hidden = false;
+        var na = r.body.next_action;
+        $("rd-next").textContent = na && (na.message || na.ussd_code)
+          ? (na.message || "") + (na.ussd_code ? " · " + na.ussd_code : "")
+          : "";
+        msg($("rd-ok"), L("Demande envoyée sur ton téléphone !",
+                          "Payment request sent to your phone!"), "ok");
+        if (rd.pollTimer) clearInterval(rd.pollTimer);
+        rd.pollTimer = setInterval(rdPoll, 4000);
+        rd.stopTimer = setTimeout(function () { rdStop(); $("rd-wait").hidden = true; }, 360000);
+        setTimeout(rdPoll, 1500);
+      } else if (r.status === 501 || (r.body && r.body.error === "payments_not_configured")) {
+        btn.disabled = false;
+        loadPayGate();
+      } else {
+        btn.disabled = false;
+        msg($("rd-err"), FDS.authErrorBody(r.body, L("Envoi impossible.", "Send failed.")), "err");
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      msg($("rd-err"), L("Erreur réseau.", "Network error."), "err");
+    });
+  });
+
   /* ---------- misc ---------- */
   $("logout-btn").addEventListener("click", function () { FDS.logout(); });
 
@@ -514,7 +640,7 @@
   /* ---------- boot ---------- */
   loadUser().then(function () {
     renderUser();
-    return Promise.all([loadProfile(), loadSettings(), loadCard(), loadTx(), loadKyc()]);
+    return Promise.all([loadProfile(), loadSettings(), loadCard(), loadTx(), loadKyc(), loadPayGate()]);
   }).then(function () {
     renderUser();
     renderConvert();

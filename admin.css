@@ -166,6 +166,83 @@
 }
 .check-field small { color: var(--ink-400); font-size: .8rem; }
 
+/* ---------- team & access ---------- */
+.team-list { display: flex; flex-direction: column; gap: 16px; }
+.team-row {
+  background: rgba(3, 13, 35, .55); border: 1.5px solid rgba(140, 175, 255, .16);
+  border-radius: 16px; padding: 16px 18px;
+}
+.team-row.team-self { border-color: rgba(245, 196, 0, .4); }
+.team-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.team-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.team-av {
+  width: 40px; height: 40px; border-radius: 50%; flex: none;
+  background: linear-gradient(135deg, var(--gold-400), #ff9d00);
+  color: #1a1400; font-weight: 800; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.team-id strong { display: block; font-size: .95rem; }
+.team-id small { display: block; color: var(--ink-400); font-size: .78rem; word-break: break-all; }
+.access-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.access-item {
+  display: flex; align-items: center; gap: 9px;
+  background: rgba(3, 13, 35, .6); border: 1.5px solid rgba(140, 175, 255, .18);
+  border-radius: 10px; padding: 9px 11px;
+  font-size: .84rem; font-weight: 600; color: var(--ink-100); cursor: pointer;
+}
+.access-item input { width: 18px; height: 18px; accent-color: var(--gold-400); flex: none; cursor: pointer; }
+.access-item.ro { opacity: .75; cursor: default; }
+.team-actions { margin-top: 12px; display: flex; justify-content: flex-end; }
+.team-note { color: var(--ink-400); font-size: .8rem; }
+.role-pill {
+  display: inline-block; padding: 4px 11px; border-radius: 999px;
+  font-size: .68rem; font-weight: 800; letter-spacing: .06em;
+  background: rgba(140, 175, 255, .16); color: #9db8ff;
+}
+.role-pill.role-admin { background: rgba(245, 196, 0, .16); color: #f5c400; }
+
+/* ---------- payments (Monerails) ---------- */
+.pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 6px; }
+.pay-card {
+  background: rgba(3, 13, 35, .55); border: 1.5px solid rgba(140, 175, 255, .16);
+  border-radius: 14px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 7px; min-width: 0;
+}
+.pay-card-wide { grid-column: 1 / -1; }
+.pay-label {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ink-400); font-weight: 700;
+}
+.pay-val { font-size: .95rem; font-weight: 700; word-break: break-word; }
+.pay-ok { color: #2fd07c; }
+.pay-ko { color: #ff9ba3; }
+.pay-balance {
+  margin: 0; font-size: .78rem; line-height: 1.5; color: var(--ink-100);
+  white-space: pre-wrap; word-break: break-word; max-height: 190px; overflow: auto;
+  font-family: inherit;
+}
+.pay-url { font-size: .8rem; word-break: break-all; color: var(--gold-400); }
+.pay-steps {
+  margin: 10px 0 0; padding-left: 20px;
+  display: flex; flex-direction: column; gap: 9px;
+  color: var(--ink-100); font-size: .9rem; line-height: 1.55;
+}
+.pay-steps li::marker { color: var(--gold-400); font-weight: 700; }
+
+/* ---------- mobile: scrollable tabs, touch-friendly ---------- */
+@media (max-width: 640px) {
+  .admin-tabs {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 4px;
+  }
+  .admin-tabs::-webkit-scrollbar { display: none; }
+  .admin-tab { white-space: nowrap; }
+  .team-head { flex-direction: column; align-items: flex-start; }
+  .access-grid { grid-template-columns: 1fr 1fr; }
+  .pay-grid { grid-template-columns: 1fr; }
+  .team-actions .btn { width: 100%; }
+}
+
 @media (max-width: 1100px) {
   .kpi-grid { grid-template-columns: repeat(3, 1fr); }
 }

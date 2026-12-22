@@ -207,6 +207,30 @@
   padding: 8px 16px; font-weight: 700; font-size: .88rem;
 }
 .amt-chip.active, .amt-chip:hover { border-color: var(--gold-400); color: var(--gold-400); }
+/* real-deposit chips (scoped: never touched by the demo top-up logic) */
+.rd-chip {
+  background: rgba(255, 255, 255, .07); color: var(--ink-100);
+  border: 1.5px solid var(--line); border-radius: 999px;
+  padding: 9px 16px; font-weight: 700; font-size: .88rem; cursor: pointer;
+  min-height: 40px; font-family: inherit;
+}
+.rd-chip.active, .rd-chip:hover { border-color: var(--gold-400); color: var(--gold-400); }
+.rd-chip.active { background: rgba(245, 196, 0, .1); }
+.rd-pulse {
+  display: flex; align-items: center; gap: 10px; font-weight: 700;
+  color: var(--gold-400); font-size: .92rem;
+  animation: rdPulse 1.6s ease-in-out infinite;
+}
+@keyframes rdPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+#rd-wait small { display: block; margin-top: 6px; line-height: 1.5; }
+#real-deposit-panel select, #real-deposit-panel input[type="tel"] {
+  width: 100%; background: rgba(3, 13, 35, .8); color: var(--white);
+  border: 1.5px solid var(--line); border-radius: 12px;
+  padding: 13px 14px; font-size: .95rem; font-family: inherit;
+}
+#real-deposit-panel select:focus, #real-deposit-panel input:focus {
+  outline: none; border-color: var(--gold-400);
+}
 .topup-form select, .topup-form input {
   width: 100%;
   background: rgba(3, 13, 35, .7); color: var(--white);
@@ -276,4 +300,25 @@
   .auth-aside { padding: 30px 24px; }
   .kyc-row { grid-template-columns: 1fr; }
   .panel { padding: 20px 18px; }
+}
+
+/* ---------- Professional polish & universal responsive (v4) ---------- */
+/* Readable, touch-friendly forms on every device (no iOS zoom) */
+input, select, textarea { font-size: 16px; }
+.btn { min-height: 44px; }
+.panel-head { flex-wrap: wrap; gap: 10px; }
+.form-msg { line-height: 1.5; word-break: break-word; }
+
+/* Transactions: horizontal scroll instead of squishing on phones */
+#tx-panel { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#tx-panel .tx-table { min-width: 460px; }
+
+@media (max-width: 640px) {
+  .dash-head h1 { font-size: clamp(1.4rem, 6vw, 1.9rem); }
+  .balance-approx { font-size: .8rem; }
+  .amt-chips, #rd-chips { flex-wrap: wrap; }
+  .kyc-form .btn-block, form .btn-block { width: 100%; }
+  .user-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .tx-amount { white-space: nowrap; }
+  .auth-panel h1 { font-size: clamp(1.5rem, 7vw, 2rem); }
 }

@@ -491,3 +491,45 @@ ul { list-style: none; }
   .toast { right: 4px; font-size: .82rem; }
   .hero { padding-top: 48px; }
 }
+
+/* ---------- Professional polish & universal responsive (v4) ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, svg, video { max-width: 100%; height: auto; }
+::selection { background: rgba(245, 196, 0, .35); color: #fff; }
+
+/* Banking-grade focus ring */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--gold-400, #f5c400);
+  outline-offset: 2px;
+}
+
+/* Comfortable touch targets everywhere */
+.btn { min-height: 44px; transition: transform .15s ease, box-shadow .15s ease, opacity .15s; }
+.btn:active { transform: translateY(1px); }
+input, select, textarea { font-size: 16px; } /* prevents iOS zoom-on-focus */
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* iPhone safe areas */
+.nav {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.footer {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 640px) {
+  .nav-inner { flex-wrap: wrap; row-gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+  .brand-text strong { font-size: .95rem; }
+  .brand-text small { font-size: .68rem; }
+  .nav-actions { gap: 8px; }
+  .nav-login { padding: 8px 14px; font-size: .84rem; }
+  .lang-btn { padding: 7px 12px; font-size: .8rem; }
+  .hero h1 { font-size: clamp(1.75rem, 7.5vw, 2.6rem); }
+  .hero p, .section-head p { font-size: .95rem; }
+  .section-head h2 { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+  .waitlist-card input, .waitlist-card select { font-size: 16px; min-height: 46px; }
+  .footer { padding-left: 0; padding-right: 0; }
+}

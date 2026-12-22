@@ -86,6 +86,7 @@
   function renderAll() {
     renderKpis(); renderUsers(); renderKyc(); renderTx();
     renderSettings(); renderWaitlist(); renderAdjustUsers();
+    renderTeam(); renderPayStatus();
   }
 
   /* ---------- KPIs ---------- */
@@ -543,15 +544,158 @@
     downloadCsv("full-digi-store-waitlist.csv", rows);
   }
 
+  /* ---------- team & access ---------- */
+  var ACCESS_MODULES = [
+    ["kyc", "Vérifications KYC", "KYC verifications"],
+    ["users", "Utilisateurs", "Users"],
+    ["adjust", "Ajustements", "Adjustments"],
+    ["tx", "Transactions", "Transactions"],
+    ["settings", "Taux & commissions", "Rates & commissions"],
+    ["payments", "Paiements", "Payments"],
+    ["waitlist", "Liste d'attente", "Waitlist"],
+    ["team", "Équipe & accès", "Team & access"]
+  ];
+
+  function renderTeam() {
+    var wrap = $("team-list");
+    if (!wrap) return;
+    var team = state.profiles.filter(function (p) { return p.role !== "user"; });
+    wrap.innerHTML = "";
+    if (!team.length) {
+      wrap.innerHTML = '<div class="empty-state">' + L("Aucun membre d'équipe.", "No team members.") + "</div>";
+      return;
+    }
+    var canEdit = isSuper();
+    team.forEach(function (p) {
+      var isSelf = state.me && p.id === state.me.id;
+      var acc = (p.access && typeof p.access === "object") ? p.access : {};
+      var row = document.createElement("div");
+      row.className = "team-row" + (isSelf ? " team-self" : "");
+      var boxes = ACCESS_MODULES.map(function (m) {
+        var on = acc[m[0]] !== false;
+        var editable = canEdit && !isSelf;
+        return '<label class="access-item' + (editable ? "" : " ro") + '">' +
+          '<input type="checkbox" data-uid="' + p.id + '" data-mod="' + m[0] + '"' +
+          (on ? " checked" : "") + (editable ? "" : " disabled") + '>' +
+          "<span>" + L(m[1], m[2]) + "</span></label>";
+      }).join("");
+      row.innerHTML =
+        '<div class="team-head">' +
+          '<div class="team-id"><span class="team-av">' +
+            esc((p.full_name || "?").trim().charAt(0).toUpperCase()) + "</span>" +
+            "<div><strong>" + esc(p.full_name || "—") + "</strong>" +
+            "<small>" + esc(p.email || "") + "</small></div></div>" +
+          '<span class="role-pill ' + (p.role !== "user" ? "role-admin" : "") + '">' +
+            (p.role === "super_admin" ? "SUPER ADMIN" : "ADMIN") + "</span>" +
+        "</div>" +
+        '<div class="access-grid">' + boxes + "</div>" +
+        (canEdit && !isSelf
+          ? '<div class="team-actions"><button class="btn btn-gold btn-sm team-save" data-uid="' +
+            p.id + '">' + L("Enregistrer les accès", "Save access") + "</button></div>"
+          : isSelf
+            ? '<div class="team-actions"><small class="team-note">' +
+              L("Ton propre accès est géré par le super admin.",
+                "Your own access is managed by the super admin.") + "</small></div>"
+            : "");
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll(".team-save").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var uid = btn.getAttribute("data-uid");
+        var access = {};
+        wrap.querySelectorAll('input[data-uid="' + uid + '"]').forEach(function (cb) {
+          access[cb.getAttribute("data-mod")] = cb.checked;
+        });
+        btn.disabled = true;
+        rpc("set_admin_access", { p_user_id: uid, p_access: access }).then(function (r) {
+          btn.disabled = false;
+          if (r.ok) {
+            btn.textContent = L("✓ Enregistré", "✓ Saved");
+            setTimeout(function () {
+              btn.textContent = L("Enregistrer les accès", "Save access");
+            }, 2500);
+          } else {
+            alert(FDS.authErrorBody(r.body, L("Enregistrement impossible.", "Save failed.")));
+          }
+        });
+      });
+    });
+  }
+
+  /* ---------- payments (Monerails) ---------- */
+  function renderPayStatus() {
+    var pill = $("pay-status-pill");
+    if (!pill) return Promise.resolve();
+    return FDS.api("/api/pay/status").then(function (r) {
+      if (!r.ok) {
+        pill.className = "status status-rejected";
+        pill.textContent = L("Erreur", "Error");
+        return;
+      }
+      var s = r.body || {};
+      var ok = !!s.configured;
+      pill.className = "status status-" + (ok ? "active" : "pending");
+      pill.textContent = ok
+        ? (s.mode === "live"
+            ? L("Connecté — MODE RÉEL", "Connected — LIVE MODE")
+            : L("Connecté — mode test", "Connected — test mode"))
+        : L("Non connecté", "Not connected");
+      function setVal(id, text, good) {
+        var el = $(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = "pay-val " + (good ? "pay-ok" : "pay-ko");
+      }
+      setVal("pay-state", ok ? L("Connecté", "Connected") : L("Non connecté", "Not connected"), ok);
+      $("pay-mode").textContent = s.mode === "live" ? "LIVE (réel)" : s.mode === "test" ? "TEST" : "—";
+      setVal("pay-key", s.key_hint || L("absente", "missing"), !!s.key_hint);
+      setVal("pay-whsec", s.webhook_secret_set ? L("configuré", "set") : L("absent", "missing"),
+        !!s.webhook_secret_set);
+      setVal("pay-svc", s.service_key_set ? L("configurée", "set") : L("absente", "missing"),
+        !!s.service_key_set);
+      $("pay-url").textContent = s.webhook_url ||
+        L("… déploie le site d'abord (Render)", "... deploy the site first (Render)");
+      var bal = $("pay-balance");
+      if (s.balance) {
+        try { bal.textContent = JSON.stringify(s.balance, null, 2); }
+        catch (e) { bal.textContent = String(s.balance); }
+      } else if (s.balance_error) {
+        bal.textContent = L("Erreur : ", "Error: ") + JSON.stringify(s.balance_error);
+      } else {
+        bal.textContent = "—";
+      }
+    });
+  }
+
   /* ---------- tabs ---------- */
+  var ALL_TABS = ["kyc", "users", "team", "adjust", "tx", "settings", "payments", "waitlist"];
+
+  function canSee(tab) {
+    if (isSuper()) return true;
+    var acc = state.me && state.me.access;
+    if (!acc || typeof acc !== "object") return true;
+    return acc[tab] !== false;
+  }
+
   function selectTab(name) {
+    if (!canSee(name)) name = "kyc";
     document.querySelectorAll(".admin-tab").forEach(function (t) {
       t.classList.toggle("active", t.getAttribute("data-tab") === name);
     });
-    ["kyc", "users", "adjust", "tx", "settings", "waitlist"].forEach(function (n) {
-      $("tab-" + n).hidden = n !== name;
+    ALL_TABS.forEach(function (n) {
+      var el = $("tab-" + n);
+      if (el) el.hidden = n !== name;
     });
   }
+
+  function applyTabVisibility() {
+    document.querySelectorAll(".admin-tab").forEach(function (t) {
+      t.hidden = !canSee(t.getAttribute("data-tab"));
+    });
+    var active = document.querySelector(".admin-tab.active");
+    if (active && !canSee(active.getAttribute("data-tab"))) selectTab("kyc");
+  }
+
   document.querySelectorAll(".admin-tab").forEach(function (tab) {
     tab.addEventListener("click", function () { selectTab(tab.getAttribute("data-tab")); });
   });
@@ -565,6 +709,39 @@
   $("export-tx").addEventListener("click", exportTx);
   $("export-waitlist").addEventListener("click", exportWaitlist);
   $("logout-btn").addEventListener("click", function () { FDS.logout(); });
+
+  if ($("pay-test")) {
+    $("pay-test").addEventListener("click", function () {
+      var b = this;
+      b.disabled = true;
+      renderPayStatus().then(function () {
+        b.disabled = false;
+        var ok = $("pay-ok");
+        ok.hidden = false; ok.className = "form-msg ok";
+        ok.textContent = L("Statut actualisé.", "Status refreshed.");
+        setTimeout(function () { ok.hidden = true; }, 3000);
+      });
+    });
+    $("pay-copy-url").addEventListener("click", function () {
+      var url = $("pay-url").textContent || "";
+      if (url.indexOf("http") !== 0) {
+        alert(L("URL pas encore disponible — déploie le site d'abord.",
+                "URL not available yet — deploy the site first."));
+        return;
+      }
+      var done = function () {
+        var ok = $("pay-ok");
+        ok.hidden = false; ok.className = "form-msg ok";
+        ok.textContent = L("URL copiée !", "URL copied!");
+        setTimeout(function () { ok.hidden = true; }, 3000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function () { prompt("Copy:", url); });
+      } else {
+        prompt("Copy:", url);
+      }
+    });
+  }
 
   document.addEventListener("fds:lang", function () { renderAll(); });
 
@@ -580,6 +757,7 @@
       badge.textContent = profile.role === "super_admin" ? "SUPER ADMIN" : "ADMIN";
       if (profile.role === "super_admin") badge.classList.add("badge-super");
     }
-    return loadAll().then(renderAll);
+    applyTabVisibility();
+    return loadAll().then(renderAll).then(applyTabVisibility);
   });
 })();
