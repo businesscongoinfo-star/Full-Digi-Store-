@@ -89,10 +89,11 @@
   }
 
   /* ---------- grid ---------- */
-  function tileClass(cat) {
-    var n = 0;
-    for (var i = 0; i < String(cat).length; i++) n += String(cat).charCodeAt(i);
-    return "tile-" + ((n % 6) + 1);
+  function tileClass(p) {
+    /* colour by product type: video/pdf/image/audio/link/ebook/software/other */
+    var t = p && p.type && String(p.type) ? String(p.type) : "other";
+    var known = { video: 1, pdf: 1, image: 1, audio: 1, link: 1, ebook: 1, software: 1, other: 1 };
+    return known[t] ? "tile-type-" + t : "tile-1";
   }
 
   var TYPE_ICON = { video: "🎬", pdf: "📄", image: "🖼️", audio: "🎧", link: "🔗", ebook: "📚", software: "💾", other: "📦" };
@@ -132,7 +133,7 @@
       var card = document.createElement("article");
       card.className = "product-card";
       card.innerHTML =
-        '<div class="product-tile ' + tileClass(p.category) + '">' + esc(p.emoji || "🛍️") + "</div>" +
+        '<div class="product-tile ' + tileClass(p) + '">' + esc(p.emoji || "🛍️") + "</div>" +
         '<div class="product-body">' +
           '<span class="product-cat">' + esc(p.category || "autres") + "</span>" + typeChip(p) +
           '<h3 class="product-name">' + esc(p.name) + "</h3>" +

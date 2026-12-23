@@ -156,7 +156,15 @@ ul { list-style: none; }
 
 /* Card visual */
 .hero-visual { display: flex; justify-content: center; }
-.card-stage { position: relative; width: min(430px, 100%); padding-bottom: 46px; }
+.card-stage {
+  position: relative; width: min(430px, 100%); padding-bottom: 46px;
+  perspective: 1300px; /* realistic 3D depth */
+}
+.card-stage::before {
+  content: ""; position: absolute; left: 7%; right: 7%; bottom: 16px; height: 46px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .6), transparent 70%);
+  filter: blur(7px); z-index: 1;
+}
 .visa-card {
   position: relative; z-index: 2;
   aspect-ratio: 1.586; border-radius: 22px; padding: 26px 28px;
@@ -164,14 +172,31 @@ ul { list-style: none; }
     radial-gradient(140% 120% at 100% 0%, rgba(88, 156, 255, .55), transparent 52%),
     linear-gradient(135deg, #0a3fa8 0%, #0b2c78 48%, #06205a 100%);
   border: 1px solid rgba(140, 185, 255, .45);
-  box-shadow: 0 30px 70px rgba(2, 10, 34, .75), inset 0 1px 0 rgba(255, 255, 255, .18);
+  box-shadow:
+    0 40px 80px rgba(2, 10, 34, .8),
+    0 12px 28px rgba(2, 10, 34, .55),
+    inset 0 1px 0 rgba(255, 255, 255, .22);
   display: flex; flex-direction: column; justify-content: space-between;
-  transform: rotate(-4deg);
+  transform: rotateY(-17deg) rotateX(7deg) rotate(-2deg);
+  transform-style: preserve-3d;
+  will-change: transform;
 }
-.visa-card::after {
+.visa-card::before { /* physical card thickness (back layer) */
+  content: ""; position: absolute; inset: 0; border-radius: 22px; z-index: -1;
+  transform: translateZ(-16px);
+  background: linear-gradient(135deg, #06153f, #02081c);
+  box-shadow: 0 26px 50px rgba(0, 0, 0, .55);
+}
+.visa-card::after { /* moving light sheen */
   content: ""; position: absolute; inset: 0; border-radius: 22px;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 46%, transparent 60%);
+  background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.20) 47%, rgba(255,255,255,.04) 53%, transparent 67%);
+  background-size: 260% 100%;
+  animation: cardSheen 5.5s ease-in-out infinite;
   pointer-events: none;
+}
+@keyframes cardSheen {
+  0% { background-position: 130% 0; }
+  55%, 100% { background-position: -70% 0; }
 }
 .vc-header { display: flex; justify-content: space-between; align-items: flex-start; }
 .vc-brand { font-weight: 800; font-size: 1.5rem; letter-spacing: 1px; font-style: italic; }

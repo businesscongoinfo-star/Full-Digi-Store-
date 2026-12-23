@@ -83,6 +83,15 @@
 .tile-4 { background: linear-gradient(135deg, #4a1d6a, #8b5cf6); }
 .tile-5 { background: linear-gradient(135deg, #7a1230, #ef4444); }
 .tile-6 { background: linear-gradient(135deg, #0f3f52, #06b6d4); }
+/* gradients by product type */
+.tile-type-video { background: linear-gradient(135deg, #7a1230, #ef4444); }
+.tile-type-pdf { background: linear-gradient(135deg, #123a7a, #1d63d8); }
+.tile-type-image { background: linear-gradient(135deg, #4a1d6a, #ec4899); }
+.tile-type-audio { background: linear-gradient(135deg, #0c4a3a, #10b981); }
+.tile-type-link { background: linear-gradient(135deg, #0f3f52, #06b6d4); }
+.tile-type-ebook { background: linear-gradient(135deg, #5a3200, #d97706); }
+.tile-type-software { background: linear-gradient(135deg, #2d1d6a, #6366f1); }
+.tile-type-other { background: linear-gradient(135deg, #1e293b, #64748b); }
 .product-body { padding: 15px 17px 17px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .product-cat {
   font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;

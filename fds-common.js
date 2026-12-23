@@ -132,6 +132,57 @@
     logout: logout
   };
 
+  /* ---------- Country dropdown (searchable, payment markets first) ---------- */
+  var CDS =
+    /* 💳 African mobile-money markets (Monerails footprint) — first in the list */
+    "🇨🇲|Cameroun;🇨🇮|Côte d'Ivoire;🇸🇳|Sénégal;🇲🇱|Mali;🇧🇫|Burkina Faso;🇧🇯|Bénin;🇹🇬|Togo;🇳🇪|Niger;" +
+    "🇨🇩|RDC;🇨🇬|Congo;🇬🇦|Gabon;🇬🇳|Guinée;🇬🇼|Guinée-Bissau;🇬🇶|Guinée équatoriale;" +
+    "🇷🇼|Rwanda;🇰🇪|Kenya;🇺🇬|Ouganda;🇹🇿|Tanzanie;🇿🇲|Zambie;🇿🇼|Zimbabwe;🇲🇼|Malawi;🇲🇿|Mozambique;" +
+    "🇲🇬|Madagascar;🇬🇭|Ghana;🇳🇬|Nigeria;🇪🇹|Éthiopie;🇲🇺|Maurice;🇸🇨|Seychelles;🇰🇲|Comores;" +
+    /* Rest of the world (alphabetical) */
+    ";🇦🇫|Afghanistan;🇦🇱|Albanie;🇩🇿|Algérie;🇩🇪|Allemagne;🇦🇩|Andorre;🇦🇴|Angola;🇦🇬|Antigua-et-Barbuda;" +
+    "🇦🇷|Argentine;🇦🇲|Arménie;🇦🇺|Australie;🇦🇹|Autriche;🇦🇿|Azerbaïdjan;🇧🇸|Bahamas;🇧🇭|Bahreïn;🇧🇩|Bangladesh;" +
+    "🇧🇧|Barbade;🇧🇾|Biélorussie;🇧🇪|Belgique;🇧🇿|Belize;🇧🇹|Bhoutan;🇧🇴|Bolivie;🇧🇦|Bosnie-Herzégovine;" +
+    "🇧🇼|Botswana;🇧🇷|Brésil;🇧🇳|Brunei;🇧🇬|Bulgarie;🇨🇻|Cap-Vert;🇰🇭|Cambodge;🇨🇦|Canada;🇨🇱|Chili;🇨🇳|Chine;" +
+    "🇨🇾|Chypre;🇨🇴|Colombie;🇨🇷|Costa Rica;🇭🇷|Croatie;🇨🇺|Cuba;🇩🇰|Danemark;🇩🇯|Djibouti;🇩🇲|Dominique;" +
+    "🇪🇬|Égypte;🇦🇪|Émirats arabes unis;🇪🇨|Équateur;🇪🇷|Erythrée;🇪🇸|Espagne;🇪🇪|Estonie;🇸🇿|Eswatini;" +
+    "🇫🇯|Fidji;🇫🇮|Finlande;🇫🇷|France;🇬🇲|Gambie;🇬🇪|Géorgie;🇬🇷|Grèce;🇬🇩|Grenade;🇬🇹|Guatemala;🇭🇹|Haïti;" +
+    "🇭🇳|Honduras;🇭🇺|Hongrie;🇮🇳|Inde;🇮🇩|Indonésie;🇮🇶|Irak;🇮🇷|Iran;🇮🇪|Irlande;🇮🇸|Islande;🇮🇱|Israël;" +
+    "🇮🇹|Italie;🇯🇲|Jamaïque;🇯🇵|Japon;🇯🇴|Jordanie;🇰🇿|Kazakhstan;🇰🇮|Kiribati;🇰🇬|Kirghizistan;🇰🇼|Koweït;" +
+    "🇱🇦|Laos;🇱🇸|Lesotho;🇱🇻|Lettonie;🇱🇧|Liban;🇱🇷|Liberia;🇱🇾|Libye;🇱🇮|Liechtenstein;🇱🇹|Lituanie;" +
+    "🇱🇺|Luxembourg;🇲🇾|Malaisie;🇲🇻|Maldives;🇲🇹|Malte;🇲🇭|Îles Marshall;🇲🇺|Maurice;" +
+    "🇲🇷|Mauritanie;🇲🇽|Mexique;🇫🇲|Micronésie;🇲🇩|Moldavie;🇲🇨|Monaco;🇲🇳|Mongolie;🇲🇪|Monténégro;🇲🇦|Maroc;" +
+    "🇲🇲|Birmanie;🇳🇦|Namibie;🇳🇷|Nauru;🇳🇵|Népal;🇳🇮|Nicaragua;🇳🇺|Niue;🇳🇿|Nouvelle-Zélande;🇳🇴|Norvège;" +    "🇴🇲|Oman;🇵🇰|Pakistan;🇵🇼|Palaos;🇵🇸|Palestine;🇵🇦|Panama;🇵🇬|Papouasie-Nouvelle-Guinée;🇵🇾|Paraguay;" +
+    "🇳🇱|Pays-Bas;🇵🇪|Pérou;🇵🇭|Philippines;🇵🇱|Pologne;🇵🇹|Portugal;🇶🇦|Qatar;🇨🇿|République tchèque;" +
+    "🇩🇴|République dominicaine;🇷🇴|Roumanie;🇬🇧|Royaume-Uni;🇷🇺|Russie;🇰🇳|Saint-Kitts-et-Nevis;" +
+    "🇱🇨|Sainte-Lucie;🇻🇨|Saint-Vincent-et-les-Grenadines;🇼🇸|Samoa;🇸🇲|San Marin;🇸🇹|Sao Tomé-et-Principe;" +
+    "🇸🇦|Arabie saoudite;🇷🇸|Serbie;🇸🇱|Sierra Leone;🇸🇬|Singapour;🇸🇰|Slovaquie;🇸🇮|Slovénie;🇸🇧|Îles Salomon;" +
+    "🇸🇴|Somalie;🇸🇩|Soudan;🇸🇸|Soudan du Sud;🇱🇰|Sri Lanka;🇸🇪|Suède;🇨🇭|Suisse;🇸🇷|Suriname;🇸🇾|Syrie;" +
+    "🇹🇯|Tadjikistan;🇹🇼|Taïwan;🇹🇭|Thaïlande;🇹🇱|Timor oriental;🇹🇴|Tonga;🇹🇹|Trinité-et-Tobago;🇹🇳|Tunisie;" +
+    "🇹🇷|Turquie;🇹🇲|Turkménistan;🇹🇻|Tuvalu;🇺🇦|Ukraine;🇺🇾|Uruguay;🇺🇸|États-Unis;🇻🇺|Vanuatu;🇻🇦|Vatican;" +
+    "🇻🇪|Venezuela;🇻🇳|Viêt Nam;🇾🇪|Yémen";
+
+  function mountCountries() {
+    try {
+      var inputs = document.querySelectorAll("input[data-countries]");
+      if (!inputs.length) return;
+      if (!document.getElementById("fds-countries")) {
+        var dl = document.createElement("datalist");
+        dl.id = "fds-countries";
+        CDS.split(";").forEach(function (entry) {
+          if (!entry) return;
+          var parts = entry.split("|");
+          var opt = document.createElement("option");
+          opt.value = parts[1] || "";
+          opt.textContent = (parts[0] || "") + " " + (parts[1] || "");
+          dl.appendChild(opt);
+        });
+        document.body.appendChild(dl);
+      }
+      inputs.forEach(function (inp) { inp.setAttribute("list", "fds-countries"); });
+    } catch (err) { /* progressive enhancement */ }
+  }
+
   /* ---------- Mobile menu (hamburger) ---------- */
   function initMobileMenu() {
     try {
@@ -189,5 +240,6 @@
     bindLangToggle();
     applyLang(lang);
     initMobileMenu();
+    mountCountries();
   });
 })();
