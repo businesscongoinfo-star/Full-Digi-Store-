@@ -108,6 +108,15 @@
   display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px;
 }
 .setting-field { display: flex; flex-direction: column; gap: 7px; }
+.setting-field textarea,
+.setting-field select {
+  background: rgba(3, 13, 35, .8); color: var(--white);
+  border: 1.5px solid rgba(140, 175, 255, .35); border-radius: 12px;
+  padding: 12px 14px; font-size: .95rem; font-family: inherit; width: 100%;
+  resize: vertical;
+}
+.setting-field textarea:focus,
+.setting-field select:focus { outline: none; border-color: var(--gold-400); }
 .setting-field label { font-size: .8rem; font-weight: 700; color: var(--ink-300); }
 .setting-field input {
   background: rgba(3, 13, 35, .7); color: var(--white);

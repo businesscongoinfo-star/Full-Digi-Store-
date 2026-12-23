@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Boutique de produits digitaux Full Digi Store." data-fr="Boutique de produits digitaux Full Digi Store." data-en="Full Digi Store digital products marketplace.">
+  <title>Full Digi Store — Boutique</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="store.css">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/><path d="M2.5 3h2.2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.3L21 7H6"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>Full Digi Store</strong>
+          <small data-fr="Boutique de produits digitaux" data-en="Digital products marketplace">Boutique de produits digitaux</small>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-login" href="dashboard.html" data-fr="Mon espace" data-en="My area">Mon espace</a>
+        <button class="cart-btn" id="cart-open" aria-label="Panier">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/><path d="M2.5 3h2.2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.3L21 7H6"/></svg>
+          <span class="cart-count" id="cart-count" hidden>0</span>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="store-main">
+
+    <!-- header -->
+    <section class="store-hero">
+      <div class="container store-hero-inner">
+        <div>
+          <h1 data-fr="Produits digitaux, livraison instantanée" data-en="Digital products, instant delivery">Produits digitaux, livraison instantanée</h1>
+          <p data-fr="Paye avec ton solde Full Digi Store. Le contenu se débloque immédiatement après le paiement."
+             data-en="Pay with your Full Digi Store balance. Content unlocks right after payment.">
+            Paye avec ton solde Full Digi Store. Le contenu se débloque immédiatement après le paiement.
+          </p>
+        </div>
+        <div class="store-tools">
+          <input type="search" id="store-search" data-fr-ph="Rechercher un produit…" data-en-ph="Search a product…" placeholder="Rechercher un produit…">
+          <button class="btn btn-ghost" id="view-purchases" data-fr="📦 Mes achats" data-en="📦 My purchases">📦 Mes achats</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- categories -->
+    <div class="container">
+      <div class="cat-chips" id="cat-chips"></div>
+    </div>
+
+    <!-- catalog -->
+    <section class="container store-section" id="view-shop">
+      <div class="product-grid" id="product-grid"></div>
+      <div class="empty-state" id="store-empty" hidden data-fr="Aucun produit pour le moment." data-en="No products yet.">Aucun produit pour le moment.</div>
+    </section>
+
+    <!-- purchases -->
+    <section class="container store-section" id="purchases-panel" hidden>
+      <div class="panel-head" style="margin-bottom:16px">
+        <h2 data-fr="Mes achats" data-en="My purchases">Mes achats</h2>
+        <button class="btn btn-ghost btn-sm" id="back-shop" data-fr="← Retour à la boutique" data-en="← Back to store">← Retour à la boutique</button>
+      </div>
+      <div id="purchases-list" class="purchases-list"></div>
+      <div class="empty-state" id="purchases-empty" hidden data-fr="Aucun achat pour le moment." data-en="No purchases yet.">Aucun achat pour le moment.</div>
+    </section>
+
+    <footer class="store-footer">
+      <div class="container">
+        <span>© 2026 Full Digi Store — <span data-fr="Produits digitaux & services bancaires" data-en="Digital products & banking services">Produits digitaux & services bancaires</span></span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- cart drawer -->
+  <div class="drawer-overlay" id="drawer-overlay" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 data-fr="Ton panier" data-en="Your cart">Ton panier</h2>
+      <button class="drawer-close" id="cart-close" aria-label="Fermer">×</button>
+    </div>
+    <div class="drawer-items" id="drawer-items"></div>
+    <div class="drawer-empty" id="drawer-empty" data-fr="Ton panier est vide." data-en="Your cart is empty.">Ton panier est vide.</div>
+    <div class="drawer-foot">
+      <div class="drawer-total">
+        <span data-fr="Total" data-en="Total">Total</span>
+        <strong id="cart-total">0.00 $</strong>
+      </div>
+      <button class="btn btn-gold btn-block" id="checkout-btn" data-fr="Payer avec mon solde" data-en="Pay with my balance">Payer avec mon solde</button>
+      <div class="form-msg ok" id="checkout-ok" hidden></div>
+      <div class="form-msg err" id="checkout-err" hidden></div>
+      <small class="drawer-note" data-fr="Paiement sécurisé depuis ton solde USD — livraison immédiate."
+             data-en="Secure payment from your USD balance — immediate delivery.">Paiement sécurisé depuis ton solde USD — livraison immédiate.</small>
+    </div>
+  </aside>
+
+  <!-- product quick view -->
+  <div class="modal-overlay" id="modal-overlay" hidden>
+    <div class="product-modal" role="dialog" aria-modal="true">
+      <button class="drawer-close modal-close" id="modal-close" aria-label="Fermer">×</button>
+      <div class="modal-emoji" id="modal-emoji">🛍️</div>
+      <span class="modal-cat" id="modal-cat"></span>
+      <h2 id="modal-name"></h2>
+      <p id="modal-desc"></p>
+      <div class="modal-price-row">
+        <strong id="modal-price"></strong>
+        <button class="btn btn-gold" id="modal-add" data-fr="Ajouter au panier" data-en="Add to cart">Ajouter au panier</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="fds-common.js"></script>
+  <script src="store.js"></script>
+</body>
+</html>

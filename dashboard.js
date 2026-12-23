@@ -238,6 +238,7 @@
       : t.kind === "payment" ? L("Paiement", "Payment")
       : t.kind === "refund" ? L("Remboursement", "Refund")
       : t.kind === "adjustment" ? L("Ajustement", "Adjustment")
+      : t.kind === "withdrawal" ? L("Retrait", "Withdrawal")
       : L("Frais", "Fee");
   }
 
@@ -624,6 +625,65 @@
     });
   });
 
+  /* ---------- withdrawal ---------- */
+  function loadWithdrawals() {
+    if (!FDS.Session.get()) return Promise.resolve();
+    return FDS.api("/api/rest/withdrawals?select=*&order=created_at.desc&limit=10").then(function (r) {
+      var rows = (r.ok && r.body) || [];
+      var wrap = $("wd-list");
+      if (!wrap) return;
+      if (!rows.length) { wrap.innerHTML = ""; return; }
+      wrap.innerHTML = rows.map(function (w) {
+        var st = w.status;
+        var pill = st === "pending" ? L("En attente", "Pending")
+          : st === "approved" ? L("Approuvé", "Approved") : L("Refusé", "Refused");
+        var cls = st === "pending" ? "pending" : st === "approved" ? "active" : "rejected";
+        var d = new Date(w.created_at).toLocaleDateString(
+          FDS.getLang() === "fr" ? "fr-FR" : "en-US",
+          { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+        return '<div class="wd-item">' +
+          "<div><strong>" + money(w.amount_minor) + " USD</strong>" +
+          "<small>" + esc(w.operator) + " · " + esc(w.phone) + " · " + d + "</small></div>" +
+          '<span class="status status-' + cls + '">' + pill + "</span></div>";
+      }).join("");
+    }).catch(function () {});
+  }
+
+  $("wd-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    msg($("wd-ok"), ""); msg($("wd-err"), "");
+    var usd = parseFloat($("wd-amount").value);
+    var phone = $("wd-phone").value.replace(/[^\d+]/g, "");
+    if (isNaN(usd) || usd < 1) {
+      return msg($("wd-err"), L("Montant minimum : 1 $.", "Minimum amount: $1."), "err");
+    }
+    if (phone.replace(/\D/g, "").length < 6) {
+      return msg($("wd-err"), L("Numéro invalide.", "Invalid number."), "err");
+    }
+    var btn = $("wd-btn");
+    btn.disabled = true;
+    rpc("request_withdrawal", {
+      p_amount_minor: Math.round(usd * 100),
+      p_phone: phone,
+      p_operator: $("wd-operator").value
+    }).then(function (r) {
+      btn.disabled = false;
+      if (r.ok) {
+        msg($("wd-ok"), L(
+          "✅ Demande enregistrée — fonds bloqués en attente de l'administrateur.",
+          "✅ Request recorded — funds held pending admin review."), "ok");
+        $("wd-amount").value = ""; $("wd-phone").value = "";
+        loadWithdrawals();
+        loadCard();
+      } else {
+        msg($("wd-err"), FDS.authErrorBody(r.body, L("Demande refusée.", "Request refused.")), "err");
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      msg($("wd-err"), L("Erreur réseau.", "Network error."), "err");
+    });
+  });
+
   /* ---------- misc ---------- */
   $("logout-btn").addEventListener("click", function () { FDS.logout(); });
 
@@ -640,7 +700,7 @@
   /* ---------- boot ---------- */
   loadUser().then(function () {
     renderUser();
-    return Promise.all([loadProfile(), loadSettings(), loadCard(), loadTx(), loadKyc(), loadPayGate()]);
+    return Promise.all([loadProfile(), loadSettings(), loadCard(), loadTx(), loadKyc(), loadPayGate(), loadWithdrawals()]);
   }).then(function () {
     renderUser();
     renderConvert();

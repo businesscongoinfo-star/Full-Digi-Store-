@@ -87,6 +87,7 @@
     renderKpis(); renderUsers(); renderKyc(); renderTx();
     renderSettings(); renderWaitlist(); renderAdjustUsers();
     renderTeam(); renderPayStatus();
+    renderStoreAdmin(); renderWithdrawalsAdmin();
   }
 
   /* ---------- KPIs ---------- */
@@ -552,6 +553,8 @@
     ["tx", "Transactions", "Transactions"],
     ["settings", "Taux & commissions", "Rates & commissions"],
     ["payments", "Paiements", "Payments"],
+    ["store", "Boutique", "Store"],
+    ["withdrawals", "Retraits", "Withdrawals"],
     ["waitlist", "Liste d'attente", "Waitlist"],
     ["team", "Équipe & accès", "Team & access"]
   ];
@@ -667,8 +670,236 @@
     });
   }
 
+  /* ---------- store: products & orders ---------- */
+  var editingProductId = null;
+
+  function resetProductForm() {
+    editingProductId = null;
+    $("sp-name").value = "";
+    $("sp-emoji").value = "🛍️";
+    $("sp-cat").value = "";
+    $("sp-price").value = "";
+    $("sp-desc").value = "";
+    $("sp-delivery").value = "";
+    $("sp-active").checked = true;
+    $("sp-ok").hidden = true;
+    $("sp-err").hidden = true;
+    $("sp-save").textContent = L("Enregistrer le produit", "Save product");
+  }
+
+  function saveProduct() {
+    var ok = $("sp-ok"), err = $("sp-err");
+    ok.hidden = true; err.hidden = true;
+    var name = $("sp-name").value.trim();
+    var price = parseFloat($("sp-price").value);
+    if (name.length < 2 || isNaN(price) || price <= 0) {
+      err.hidden = false; err.className = "form-msg err";
+      err.textContent = L("Nom et prix requis (prix > 0).",
+        "Name and price required (price > 0).");
+      return;
+    }
+    var body = {
+      name: name,
+      emoji: $("sp-emoji").value.trim() || "🛍️",
+      category: ($("sp-cat").value.trim() || "autres").toLowerCase(),
+      price_minor: Math.round(price * 100),
+      description: $("sp-desc").value.trim(),
+      delivery: $("sp-delivery").value.trim(),
+      active: $("sp-active").checked,
+      updated_at: new Date().toISOString()
+    };
+    var btn = $("sp-save");
+    btn.disabled = true;
+    var call = editingProductId
+      ? FDS.api("/api/rest/products?id=eq." + editingProductId,
+                { method: "PATCH", body: JSON.stringify(body) })
+      : FDS.api("/api/rest/products",
+                { method: "POST", headers: { "Prefer": "return=representation" },
+                  body: JSON.stringify(body) });
+    call.then(function (r) {
+      btn.disabled = false;
+      if (r.ok) {
+        ok.hidden = false; ok.className = "form-msg ok";
+        ok.textContent = editingProductId
+          ? L("Produit mis à jour.", "Product updated.")
+          : L("Produit créé !", "Product created!");
+        setTimeout(function () { ok.hidden = true; }, 3000);
+        resetProductForm();
+        renderStoreAdmin();
+      } else {
+        err.hidden = false; err.className = "form-msg err";
+        err.textContent = FDS.authErrorBody(r.body,
+          L("Enregistrement impossible.", "Save failed."));
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      err.hidden = false; err.className = "form-msg err";
+      err.textContent = L("Erreur réseau.", "Network error.");
+    });
+  }
+
+  function renderStoreAdmin() {
+    if (!$("store-products")) return;
+    FDS.api("/api/rest/products?select=*&order=created_at.desc").then(function (r) {
+      var products = (r.ok && r.body) || [];
+      var cnt = $("store-count");
+      if (cnt) {
+        cnt.textContent = products.filter(function (p) { return p.active; }).length +
+          L(" visibles / ", " visible / ") + products.length + L(" produits", " products");
+      }
+      var cats = {};
+      products.forEach(function (p) { cats[p.category || "autres"] = true; });
+      var dl = $("sp-cats");
+      if (dl) {
+        dl.innerHTML = Object.keys(cats).sort().map(function (c) {
+          return '<option value="' + esc(c) + '"></option>';
+        }).join("");
+      }
+      var wrap = $("store-products");
+      wrap.innerHTML = products.length ? "" :
+        '<div class="empty-state">' +
+        L("Aucun produit — crée le premier ci-dessus.", "No products — create the first one above.") +
+        "</div>";
+      products.forEach(function (p) {
+        var row = document.createElement("div");
+        row.className = "team-row" + (p.active ? "" : " team-self");
+        row.innerHTML =
+          '<div class="team-head"><div class="team-id">' +
+            '<span class="team-av" style="background:rgba(245,196,0,.16)">' +
+              esc(p.emoji || "🛍") + "</span>" +
+            "<div><strong>" + esc(p.name) + "</strong><small>" +
+              esc(p.category || "autres") + " · " + money(p.price_minor) +
+              (p.active ? "" : " · " + L("masqué", "hidden")) + "</small></div></div>" +
+            '<div class="team-actions" style="margin:0;gap:8px">' +
+              '<button class="btn btn-ghost btn-sm" data-edit="' + p.id + '">' +
+                L("Modifier", "Edit") + "</button>" +
+              '<button class="btn btn-ghost btn-sm" data-toggle="' + p.id + '">' +
+                (p.active ? L("Masquer", "Hide") : L("Afficher", "Show")) + "</button>" +
+            "</div></div>";
+        wrap.appendChild(row);
+      });
+      wrap.querySelectorAll("[data-edit]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var p = products.find(function (x) { return x.id === btn.getAttribute("data-edit"); });
+          if (!p) return;
+          editingProductId = p.id;
+          $("sp-name").value = p.name;
+          $("sp-emoji").value = p.emoji || "🛍️";
+          $("sp-cat").value = p.category || "";
+          $("sp-price").value = (p.price_minor / 100).toFixed(2);
+          $("sp-desc").value = p.description || "";
+          $("sp-delivery").value = p.delivery || "";
+          $("sp-active").checked = !!p.active;
+          $("sp-save").textContent = L("Mettre à jour", "Update");
+          $("tab-store").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      wrap.querySelectorAll("[data-toggle]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-toggle");
+          var p = products.find(function (x) { return x.id === id; });
+          if (!p) return;
+          FDS.api("/api/rest/products?id=eq." + id, {
+            method: "PATCH",
+            body: JSON.stringify({ active: !p.active, updated_at: new Date().toISOString() })
+          }).then(function () { renderStoreAdmin(); });
+        });
+      });
+      renderStoreOrders();
+    });
+  }
+
+  function renderStoreOrders() {
+    FDS.api("/api/rest/orders?select=*&order=created_at.desc&limit=40").then(function (r) {
+      var orders = (r.ok && r.body) || [];
+      var tbody = $("store-orders-body");
+      if (!tbody) return;
+      $("store-orders-empty").hidden = orders.length > 0;
+      tbody.innerHTML = "";
+      orders.forEach(function (o) {
+        var p = state.profiles.find(function (x) { return x.id === o.user_id; }) || {};
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>#" + esc(String(o.id).slice(0, 8).toUpperCase()) + "</td>" +
+          "<td>" + esc(p.full_name || "—") +
+            '<span class="cell-sub">' + esc(p.email || "") + "</span></td>" +
+          "<td>" + o.item_count + "</td>" +
+          '<td class="tx-amount pos">' + money(o.total_minor) + "</td>" +
+          '<td class="tx-date">' + dateFR(o.created_at) + "</td>";
+        tbody.appendChild(tr);
+      });
+    });
+  }
+
+  /* ---------- withdrawals (admin review) ---------- */
+  function wdAction(id, action) {
+    if (action === "reject" &&
+        !confirm(L("Rejeter cette demande ? Le solde du client sera remboursé automatiquement.",
+                   "Reject this request? The customer's balance will be refunded automatically."))) {
+      return;
+    }
+    rpc("admin_withdrawal_action", { p_id: id, p_action: action }).then(function (r) {
+      if (r.ok) renderWithdrawalsAdmin();
+      else alert(FDS.authErrorBody(r.body, L("Action impossible.", "Action failed.")));
+    });
+  }
+
+  function renderWithdrawalsAdmin() {
+    if (!$("wd-admin-list")) return;
+    FDS.api("/api/rest/withdrawals?select=*&order=created_at.desc&limit=50").then(function (r) {
+      var rows = (r.ok && r.body) || [];
+      var pending = rows.filter(function (w) { return w.status === "pending"; }).length;
+      var cnt = $("wd-admin-count");
+      if (cnt) {
+        cnt.className = "status status-" + (pending ? "pending" : "active");
+        cnt.textContent = pending + L(" en attente", " pending");
+      }
+      var wrap = $("wd-admin-list");
+      wrap.innerHTML = rows.length ? "" :
+        '<div class="empty-state">' +
+        L("Aucune demande de retrait.", "No withdrawal requests.") + "</div>";
+      rows.forEach(function (w) {
+        var p = state.profiles.find(function (x) { return x.id === w.user_id; }) || {};
+        var pill = w.status === "pending"
+          ? '<span class="status status-pending">' + L("En attente", "Pending") + "</span>"
+          : w.status === "approved"
+            ? '<span class="status status-active">' + L("Approuvé", "Approved") + "</span>"
+            : '<span class="status status-rejected">' + L("Refusé", "Refused") + "</span>";
+        var row = document.createElement("div");
+        row.className = "team-row";
+        row.innerHTML =
+          '<div class="team-head"><div class="team-id">' +
+            '<span class="team-av" style="background:rgba(46,208,124,.18)">$</span>' +
+            "<div><strong>" + money(w.amount_minor) + " — " +
+              esc(p.full_name || "—") + "</strong><small>" +
+              esc(w.operator) + " · " + esc(w.phone) + " · " + dateFR(w.created_at) +
+              (w.note ? " · " + esc(w.note) : "") + "</small></div></div>" +
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + pill +
+              (w.status === "pending"
+                ? '<button class="btn btn-gold btn-sm" data-wd-ok="' + w.id + '">' +
+                    L("Approuver", "Approve") + "</button>" +
+                  '<button class="btn btn-ghost btn-sm" data-wd-no="' + w.id + '">' +
+                    L("Rejeter", "Reject") + "</button>"
+                : "") +
+            "</div></div>";
+        wrap.appendChild(row);
+      });
+      wrap.querySelectorAll("[data-wd-ok]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          wdAction(btn.getAttribute("data-wd-ok"), "approve");
+        });
+      });
+      wrap.querySelectorAll("[data-wd-no]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          wdAction(btn.getAttribute("data-wd-no"), "reject");
+        });
+      });
+    });
+  }
+
   /* ---------- tabs ---------- */
-  var ALL_TABS = ["kyc", "users", "team", "adjust", "tx", "settings", "payments", "waitlist"];
+  var ALL_TABS = ["kyc", "users", "team", "adjust", "tx", "settings", "payments",
+                  "store", "withdrawals", "waitlist"];
 
   function canSee(tab) {
     if (isSuper()) return true;
@@ -702,6 +933,10 @@
 
   /* ---------- wiring ---------- */
   $("adj-submit").addEventListener("click", submitAdjustment);
+  if ($("sp-save")) {
+    $("sp-save").addEventListener("click", saveProduct);
+    $("sp-reset").addEventListener("click", resetProductForm);
+  }
   $("save-settings").addEventListener("click", function () { saveSettings(false); });
   $("fx-add").addEventListener("click", addCurrency);
   $("acc-pass-btn").addEventListener("click", changePassword);

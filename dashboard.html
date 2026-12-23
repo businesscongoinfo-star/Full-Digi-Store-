@@ -33,6 +33,7 @@
             <small id="user-email"></small>
           </span>
         </div>
+        <a class="nav-login" href="store.html" data-fr="🛍 Boutique" data-en="🛍 Store">🛍 Boutique</a>
         <a class="nav-login" id="admin-link" href="admin.html" hidden data-fr="Console admin" data-en="Admin console">Console admin</a>
         <button class="btn btn-ghost btn-sm" id="logout-btn" data-fr="Déconnexion" data-en="Sign out">Déconnexion</button>
       </div>
@@ -217,6 +218,38 @@
               <small id="rd-next" class="cell-sub"></small>
             </div>
           </form>
+        </section>
+
+        <!-- RETRAIT -->
+        <section class="panel" id="withdraw-panel">
+          <div class="panel-head">
+            <h2 data-fr="Retrait Mobile Money" data-en="Mobile money withdrawal">Retrait Mobile Money</h2>
+            <span class="status status-active" data-fr="Approbation admin" data-en="Admin approval">Approbation admin</span>
+          </div>
+          <p class="balance-sub" style="margin-bottom:14px"
+             data-fr="Retire ton solde vers ton portefeuille MTN / Orange / Airtel / Wave. Les fonds sont mis de côté instantanément et remboursés si la demande est refusée."
+             data-en="Withdraw your balance to your MTN / Orange / Airtel / Wave wallet. Funds are held instantly and refunded if the request is refused.">
+            Retire ton solde vers ton portefeuille MTN / Orange / Airtel / Wave. Les fonds sont mis de côté instantanément et remboursés si la demande est refusée.
+          </p>
+          <form class="kyc-form" id="wd-form">
+            <div class="kyc-row">
+              <input type="number" id="wd-amount" min="1" step="0.01" inputmode="decimal"
+                     data-fr-ph="Montant en USD" data-en-ph="Amount in USD" placeholder="Montant en USD">
+              <input type="tel" id="wd-phone" data-fr-ph="Numéro Mobile Money" data-en-ph="Mobile money number"
+                     placeholder="Numéro Mobile Money" autocomplete="tel">
+            </div>
+            <select id="wd-operator" style="margin-top:12px" aria-label="Opérateur">
+              <option value="MTN">MTN MoMo</option>
+              <option value="ORANGE">Orange Money</option>
+              <option value="AIRTEL">Airtel Money</option>
+              <option value="WAVE">Wave</option>
+            </select>
+            <button type="submit" class="btn btn-ghost btn-block" id="wd-btn" style="margin-top:14px"
+                    data-fr="Demander le retrait" data-en="Request withdrawal">Demander le retrait</button>
+            <div class="form-msg ok" id="wd-ok" hidden></div>
+            <div class="form-msg err" id="wd-err" hidden></div>
+          </form>
+          <div class="wd-list" id="wd-list"></div>
         </section>
 
         <!-- KYC -->

@@ -64,6 +64,8 @@
         <button class="admin-tab" data-tab="tx" data-fr="Transactions" data-en="Transactions">Transactions</button>
         <button class="admin-tab" data-tab="settings" data-fr="Taux & commissions" data-en="Rates & commissions">Taux &amp; commissions</button>
         <button class="admin-tab" data-tab="payments" data-fr="Paiements" data-en="Payments">Paiements</button>
+        <button class="admin-tab" data-tab="store" data-fr="Boutique" data-en="Store">Boutique</button>
+        <button class="admin-tab" data-tab="withdrawals" data-fr="Retraits" data-en="Withdrawals">Retraits</button>
         <button class="admin-tab" data-tab="waitlist" data-fr="Liste d'attente" data-en="Waitlist">Liste d'attente</button>
       </div>
 
@@ -274,6 +276,92 @@
           <li data-fr="Teste un dépôt réel depuis « Mon espace » — le solde se crédite automatiquement à la validation du client"
               data-en="Test a real deposit from “My area” — the balance is credited automatically once the customer approves">Teste un dépôt réel depuis « Mon espace » — le solde se crédite automatiquement à la validation du client</li>
         </ol>
+      </section>
+
+      <!-- STORE (digital products) -->
+      <section class="admin-panel" id="tab-store" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Boutique — produits digitaux" data-en="Store — digital products">Boutique — produits digitaux</h2>
+          <span class="status status-active" id="store-count">—</span>
+        </div>
+        <p class="settings-intro"
+           data-fr="Crée et gère les produits vendus sur la boutique. Le « contenu » est ce que l'acheteur débloque après paiement (lien, code, texte). Les commandes se règlent sur le solde USD du client."
+           data-en="Create and manage the products sold in the store. “Content” is what the buyer unlocks after payment (link, code, text). Orders are paid from the customer's USD balance.">
+          Crée et gère les produits vendus sur la boutique. Le « contenu » est ce que l'acheteur débloque après paiement (lien, code, texte). Les commandes se règlent sur le solde USD du client.
+        </p>
+        <div class="settings-grid">
+          <div class="setting-field">
+            <label for="sp-name" data-fr="Nom du produit" data-en="Product name">Nom du produit</label>
+            <input type="text" id="sp-name" maxlength="120" data-fr-ph="Ex. Pack de templates CV" data-en-ph="e.g. CV templates pack" placeholder="Ex. Pack de templates CV">
+          </div>
+          <div class="setting-field">
+            <label for="sp-emoji" data-fr="Emoji (visuel)" data-en="Emoji (visual)">Emoji (visuel)</label>
+            <input type="text" id="sp-emoji" maxlength="4" value="🛍️">
+          </div>
+          <div class="setting-field">
+            <label for="sp-cat" data-fr="Catégorie" data-en="Category">Catégorie</label>
+            <input type="text" id="sp-cat" list="sp-cats" data-fr-ph="Ex. Templates, E-book, Cours…" data-en-ph="e.g. Templates, E-book, Course…" placeholder="Ex. Templates">
+            <datalist id="sp-cats"></datalist>
+          </div>
+          <div class="setting-field">
+            <label for="sp-price" data-fr="Prix (USD)" data-en="Price (USD)">Prix (USD)</label>
+            <input type="number" id="sp-price" min="0.01" step="0.01" placeholder="9.99">
+          </div>
+          <div class="setting-field" style="grid-column:1/-1">
+            <label for="sp-desc" data-fr="Description" data-en="Description">Description</label>
+            <textarea id="sp-desc" rows="2" data-fr-ph="Ce que le client obtient…" data-en-ph="What the customer gets…" placeholder="Ce que le client obtient…"></textarea>
+          </div>
+          <div class="setting-field" style="grid-column:1/-1">
+            <label for="sp-delivery" data-fr="Contenu livré (lien, code, instructions)" data-en="Delivered content (link, code, instructions)">Contenu livré (lien, code, instructions)</label>
+            <textarea id="sp-delivery" rows="2" data-fr-ph="Ex. https://drive.google.com/… ou ton code de téléchargement" data-en-ph="e.g. https://drive.google.com/… or your download code" placeholder="Ex. https://drive.google.com/… ou ton code"></textarea>
+          </div>
+          <div class="setting-field check-field">
+            <label class="check-row" for="sp-active">
+              <input type="checkbox" id="sp-active" checked>
+              <span data-fr="Produit visible dans la boutique" data-en="Product visible in the store">Produit visible dans la boutique</span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-gold" id="sp-save" data-fr="Enregistrer le produit" data-en="Save product">Enregistrer le produit</button>
+          <button class="btn btn-ghost" id="sp-reset" data-fr="Nouveau produit" data-en="New product">Nouveau produit</button>
+          <div class="form-msg ok" id="sp-ok" hidden></div>
+          <div class="form-msg err" id="sp-err" hidden></div>
+        </div>
+
+        <h3 class="settings-sub" data-fr="Produits" data-en="Products">Produits</h3>
+        <div class="team-list" id="store-products"></div>
+
+        <h3 class="settings-sub" data-fr="Commandes récentes" data-en="Recent orders">Commandes récentes</h3>
+        <div class="table-scroll">
+          <table class="tx-table admin-table">
+            <thead>
+              <tr>
+                <th data-fr="Commande" data-en="Order">Commande</th>
+                <th data-fr="Client" data-en="Customer">Client</th>
+                <th data-fr="Articles" data-en="Items">Articles</th>
+                <th data-fr="Total" data-en="Total">Total</th>
+                <th data-fr="Date" data-en="Date">Date</th>
+              </tr>
+            </thead>
+            <tbody id="store-orders-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="store-orders-empty" hidden data-fr="Aucune commande." data-en="No orders.">Aucune commande.</div>
+      </section>
+
+      <!-- WITHDRAWALS -->
+      <section class="admin-panel" id="tab-withdrawals" hidden>
+        <div class="panel-head">
+          <h2 data-fr="Demandes de retrait" data-en="Withdrawal requests">Demandes de retrait</h2>
+          <span class="status status-pending" id="wd-admin-count">—</span>
+        </div>
+        <p class="settings-intro"
+           data-fr="Approuver = le client a été payé hors plateforme (mobile money) ; les fonds restent débités. Rejeter = remboursement automatique du solde du client."
+           data-en="Approve = the customer was paid off-platform (mobile money); funds stay debited. Reject = automatic refund to the customer's balance.">
+          Approuver = le client a été payé hors plateforme (mobile money) ; les fonds restent débités. Rejeter = remboursement automatique du solde du client.
+        </p>
+        <div class="team-list" id="wd-admin-list"></div>
       </section>
 
       <!-- WAITLIST -->
