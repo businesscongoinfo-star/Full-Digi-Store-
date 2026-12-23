@@ -481,7 +481,7 @@ ul { list-style: none; }
 }
 @media (max-width: 640px) {
   .section { padding: 64px 0; }
-  .nav-actions .btn { display: none; }
+  .nav#top .nav-actions .btn { display: none; } /* landing CTA lives in the mobile menu */
   .steps-grid, .usages-grid { grid-template-columns: 1fr; }
   .trust-grid { grid-template-columns: 1fr; }
   .form-row { grid-template-columns: 1fr; }
@@ -616,6 +616,41 @@ h1, h2 { text-wrap: balance; }
 .quote-card:nth-child(3) .quote-avatar { background: linear-gradient(135deg, #059669, #06b6d4); }
 
 .module-card > .btn { margin-top: 16px; }
+
+/* ---------- Mobile menu (hamburger drawer) ---------- */
+.fds-burger {
+  display: none; flex-direction: column; justify-content: center; gap: 5px;
+  width: 44px; height: 44px; padding: 10px; margin-left: -8px;
+  background: transparent; border: 1.5px solid var(--line); border-radius: 12px;
+  cursor: pointer; flex: none;
+}
+.fds-burger span {
+  display: block; width: 22px; height: 2.5px; border-radius: 2px;
+  background: var(--gold-400); transition: transform .25s ease, opacity .2s ease;
+}
+.fds-burger.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+.fds-burger.open span:nth-child(2) { opacity: 0; }
+.fds-burger.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+.fds-mobile-menu {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 84px 26px 34px;
+  background: rgba(7, 11, 25, .97);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  transform: translateY(-108%); transition: transform .32s cubic-bezier(.4, 0, .2, 1);
+  max-height: 100vh; overflow-y: auto;
+}
+.fds-mobile-menu.open { transform: translateY(0); }
+.fds-mobile-menu a {
+  color: var(--ink-100); font-weight: 700; font-size: 1.04rem;
+  padding: 15px 4px; border-bottom: 1px solid var(--line);
+}
+.fds-mobile-menu a:last-child { border-bottom: 0; }
+.fds-mobile-menu a:hover { color: var(--gold-400); }
+.fds-mobile-menu .btn { margin-top: 16px; padding: 15px 20px; text-align: center; }
+@media (max-width: 1024px) { .fds-burger { display: flex; } }
+@media (max-width: 420px) { .brand-text small { display: none; } }
 .quote-meta strong { display: block; font-size: .92rem; }
 .quote-meta small { color: var(--ink-400); font-size: .79rem; }
 @media (max-width: 940px) { .quotes-grid { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; } }

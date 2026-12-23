@@ -132,8 +132,62 @@
     logout: logout
   };
 
+  /* ---------- Mobile menu (hamburger) ---------- */
+  function initMobileMenu() {
+    try {
+      var inner = document.querySelector(".nav-inner");
+      if (!inner || document.getElementById("fds-burger")) return;
+      var links = document.querySelector(".nav-links");
+      var actions = document.querySelector(".nav-actions");
+      var actionAnchors = actions
+        ? Array.prototype.slice.call(actions.querySelectorAll("a")).filter(function (a) {
+            return !a.hasAttribute("hidden");
+          })
+        : [];
+      if (!links && actionAnchors.length < 2) return;
+      var parts = [];
+      if (links) parts.push(links.innerHTML);
+      actionAnchors.forEach(function (a) { parts.push(a.outerHTML); });
+      if (!parts.length) return;
+
+      var burger = document.createElement("button");
+      burger.type = "button";
+      burger.id = "fds-burger";
+      burger.className = "fds-burger";
+      burger.setAttribute("aria-label", "Menu");
+      burger.setAttribute("aria-expanded", "false");
+      burger.innerHTML = "<span></span><span></span><span></span>";
+      inner.insertBefore(burger, inner.firstChild);
+
+      var panel = document.createElement("nav");
+      panel.id = "fds-mobile-menu";
+      panel.className = "fds-mobile-menu";
+      panel.setAttribute("aria-label", "Menu");
+      panel.innerHTML = parts.join("");
+      document.body.appendChild(panel);
+
+      function close() {
+        panel.classList.remove("open");
+        burger.classList.remove("open");
+        burger.setAttribute("aria-expanded", "false");
+      }
+      burger.addEventListener("click", function () {
+        var open = panel.classList.toggle("open");
+        burger.classList.toggle("open", open);
+        burger.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      panel.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("a")) close();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") close();
+      });
+    } catch (err) { /* menu is progressive enhancement */ }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     bindLangToggle();
     applyLang(lang);
+    initMobileMenu();
   });
 })();

@@ -95,13 +95,36 @@
     return "tile-" + ((n % 6) + 1);
   }
 
+  var TYPE_ICON = { video: "🎬", pdf: "📄", image: "🖼️", audio: "🎧", link: "🔗", ebook: "📚", software: "💾", other: "📦" };
+  var TYPE_LABEL = {
+    video: { fr: "Lien vidéo", en: "Video link" },
+    pdf: { fr: "Document PDF", en: "PDF document" },
+    image: { fr: "Photo / image", en: "Photo / image" },
+    audio: { fr: "Audio", en: "Audio" },
+    link: { fr: "Lien", en: "Link" },
+    ebook: { fr: "Ebook", en: "Ebook" },
+    software: { fr: "Logiciel", en: "Software" },
+    other: { fr: "Autre", en: "Other" }
+  };
+  function typeKey(p) {
+    return p.type && TYPE_LABEL[p.type] ? p.type : "other";
+  }
+  function typeLabel(p) {
+    var t = typeKey(p);
+    return L(TYPE_LABEL[t].fr, TYPE_LABEL[t].en);
+  }
+  function typeChip(p) {
+    var t = typeKey(p);
+    return '<span class="pt-type">' + TYPE_ICON[t] + " " + L(TYPE_LABEL[t].fr, TYPE_LABEL[t].en) + "</span>";
+  }
+
   function renderGrid() {
     var grid = $("product-grid");
     var q = state.search.trim().toLowerCase();
     var rows = state.products.filter(function (p) {
       if (state.cat !== "all" && (p.category || "autres") !== state.cat) return false;
       if (!q) return true;
-      return (p.name + " " + p.description + " " + p.category).toLowerCase().indexOf(q) !== -1;
+      return (p.name + " " + p.description + " " + p.category + " " + typeLabel(p)).toLowerCase().indexOf(q) !== -1;
     });
     $("store-empty").hidden = rows.length > 0;
     grid.innerHTML = "";
@@ -111,7 +134,7 @@
       card.innerHTML =
         '<div class="product-tile ' + tileClass(p.category) + '">' + esc(p.emoji || "🛍️") + "</div>" +
         '<div class="product-body">' +
-          '<span class="product-cat">' + esc(p.category || "autres") + "</span>" +
+          '<span class="product-cat">' + esc(p.category || "autres") + "</span>" + typeChip(p) +
           '<h3 class="product-name">' + esc(p.name) + "</h3>" +
           '<p class="product-desc">' + esc(p.description || "") + "</p>" +
           '<div class="product-foot">' +
@@ -139,7 +162,7 @@
     if (!p) return;
     state.modalId = id;
     $("modal-emoji").textContent = p.emoji || "🛍️";
-    $("modal-cat").textContent = p.category || "autres";
+    $("modal-cat").textContent = (p.category || "autres") + " · " + typeLabel(p);
     $("modal-name").textContent = p.name;
     $("modal-desc").textContent = p.description || "";
     $("modal-price").textContent = money(p.price_minor);

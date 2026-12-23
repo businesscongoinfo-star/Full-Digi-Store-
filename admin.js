@@ -678,6 +678,7 @@
     $("sp-name").value = "";
     $("sp-emoji").value = "🛍️";
     $("sp-cat").value = "";
+    if ($("sp-type")) $("sp-type").value = "other";
     $("sp-price").value = "";
     $("sp-desc").value = "";
     $("sp-delivery").value = "";
@@ -702,6 +703,7 @@
       name: name,
       emoji: $("sp-emoji").value.trim() || "🛍️",
       category: ($("sp-cat").value.trim() || "autres").toLowerCase(),
+      type: $("sp-type") ? $("sp-type").value : "other",
       price_minor: Math.round(price * 100),
       description: $("sp-desc").value.trim(),
       delivery: $("sp-delivery").value.trim(),
@@ -786,6 +788,7 @@
           $("sp-name").value = p.name;
           $("sp-emoji").value = p.emoji || "🛍️";
           $("sp-cat").value = p.category || "";
+          if ($("sp-type")) $("sp-type").value = p.type || "other";
           $("sp-price").value = (p.price_minor / 100).toFixed(2);
           $("sp-desc").value = p.description || "";
           $("sp-delivery").value = p.delivery || "";

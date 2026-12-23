@@ -307,6 +307,19 @@
             <datalist id="sp-cats"></datalist>
           </div>
           <div class="setting-field">
+            <label for="sp-type" data-fr="Type de produit" data-en="Product type">Type de produit</label>
+            <select id="sp-type">
+              <option value="video" data-fr="🎬 Lien vidéo" data-en="🎬 Video link">🎬 Lien vidéo</option>
+              <option value="pdf" data-fr="📄 Document PDF" data-en="📄 PDF document">📄 Document PDF</option>
+              <option value="image" data-fr="🖼️ Photo / image" data-en="🖼️ Photo / image">🖼️ Photo / image</option>
+              <option value="audio" data-fr="🎧 Audio (musique, podcast)" data-en="🎧 Audio (music, podcast)">🎧 Audio (musique, podcast)</option>
+              <option value="link" data-fr="🔗 Lien (site, ressource)" data-en="🔗 Link (site, resource)">🔗 Lien (site, ressource)</option>
+              <option value="ebook" data-fr="📚 Ebook / livre" data-en="📚 Ebook / book">📚 Ebook / livre</option>
+              <option value="software" data-fr="💾 Logiciel / licence" data-en="💻 Software / license">💾 Logiciel / licence</option>
+              <option value="other" data-fr="📦 Autre fichier" data-en="📦 Other file">📦 Autre fichier</option>
+            </select>
+          </div>
+          <div class="setting-field">
             <label for="sp-price" data-fr="Prix (USD)" data-en="Price (USD)">Prix (USD)</label>
             <input type="number" id="sp-price" min="0.01" step="0.01" placeholder="9.99">
           </div>

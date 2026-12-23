@@ -332,3 +332,9 @@ input, select, textarea { font-size: 16px; }
 }
 .wd-item strong { font-size: .95rem; }
 .wd-item small { display: block; color: var(--ink-400); margin-top: 3px; font-size: .78rem; }
+
+/* ---------- auth page polish (v7) ---------- */
+.auth-secure {
+  margin-top: 22px; text-align: center; font-size: .8rem;
+  color: var(--ink-400); letter-spacing: .01em;
+}
