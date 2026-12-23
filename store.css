@@ -22,6 +22,14 @@
 }
 .store-tools input[type="search"]:focus { outline: none; border-color: var(--gold-400); }
 
+/* ---------- trust strip ---------- */
+.store-trust {
+  display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: center;
+  padding: 16px 4px 2px; color: var(--ink-300, #9fb0d0);
+  font-size: .86rem;
+}
+.store-trust strong { color: var(--white); font-weight: 700; }
+
 /* ---------- category chips ---------- */
 .cat-chips { display: flex; gap: 9px; flex-wrap: wrap; padding: 20px 0 4px; }
 .cat-chip {
